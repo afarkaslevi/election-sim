@@ -1681,13 +1681,16 @@
   };
 
   /* --------------------------------------------------------------------- */
-  /* App shell & Theme Switcher (Light Faded Blue-Gray-White / Dark Mode)   */
+  /* App shell: Home menu (country picker), simple top bar & theme switcher */
   /* --------------------------------------------------------------------- */
   ES.start = function () {
     const nav = document.getElementById('country-nav');
     const hud = document.getElementById('hud-tools');
     const app = document.getElementById('app');
+    const brand = document.querySelector('.brand');
+    const BASE_TITLE = document.title;
     let current = null;
+    let onHome = false;
 
     let theme = 'light';
     try {
@@ -1706,64 +1709,187 @@
     }
     applyTheme(theme);
 
+    /* ---------- Home menu grouping (display only) ---------- */
+    const REGIONS = [
+      { name: 'Hungary', ids: ['hungary', 'budapest'] },
+      { name: 'Europe', ids: ['eu', 'germany', 'france', 'uk', 'italy', 'spain', 'denmark', 'poland', 'ukraine', 'russia'] },
+      { name: 'Americas', ids: ['usa', 'canada'] },
+      { name: 'Middle East', ids: ['israel'] },
+    ];
+    const findCountry = (id) => ES.countries.find((c) => c.id === id) || null;
+    const flagOf = (m, h) => ES.flag(m.id, h) || el('span', { class: 'flag', text: m.flag || '' });
+    const shortDesc = (m) => {
+      const t = m.title || '';
+      const i = t.indexOf('–');
+      return i >= 0 ? t.slice(i + 1).trim() : m.subtitle || '';
+    };
+
+    /* ---------- Top bar: "All countries" + current country ---------- */
+    const homeBtn = el(
+      'button',
+      { class: 'nav-home', type: 'button', title: 'Back to the country menu', onclick: () => { sfx.click(520); goHome(); } },
+      [el('span', { class: 'nav-home-icon', text: '☰' }), el('span', { text: 'All countries' })]
+    );
+    const currentChip = el('span', { class: 'nav-current' });
+    nav.appendChild(homeBtn);
+    nav.appendChild(currentChip);
+
+    if (brand) {
+      brand.setAttribute('role', 'button');
+      brand.setAttribute('tabindex', '0');
+      brand.title = 'Home – choose a country';
+      brand.addEventListener('click', goHome);
+      brand.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goHome(); } });
+    }
+
     if (hud) {
       const themeBtn = el('button', {
-        class: 'btn btn-xs',
-        text: theme === 'dark' ? '☀️ Light Theme' : '🌙 Dark Theme',
-        title: 'Switch between Light (Blue-Gray-White) and Dark Theme',
+        class: 'icon-btn',
+        type: 'button',
+        text: theme === 'dark' ? '☀️' : '🌙',
+        title: theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme',
+        'aria-label': 'Toggle light / dark theme',
         onclick: () => {
           sfx.click(560);
           applyTheme(theme === 'dark' ? 'light' : 'dark');
-          themeBtn.textContent = theme === 'dark' ? '☀️ Light Theme' : '🌙 Dark Theme';
-        },
-      });
-      const ideoBtn = el('button', {
-        class: 'btn btn-xs',
-        text: '🧭 Ideology & Spectrum',
-        title: 'Open the 11-Country Political Spectrum & Party Ideology Codex',
-        onclick: () => {
-          ES.openIdeologyModal(current ? current.id : 'hungary', () => {
-            if (current) open(current.id);
-          });
-        },
-      });
-      const coalBtn = el('button', {
-        class: 'btn btn-gold btn-xs',
-        text: '🤝 Coalition Studio',
-        title: 'Jump to the interactive Coalition Maker',
-        onclick: () => {
-          const studio = document.querySelector('.coalition');
-          if (studio) {
-            sfx.click(660);
-            studio.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            studio.style.boxShadow = '0 0 0 3px var(--gold), 0 0 28px rgba(245,184,46,0.6)';
-            setTimeout(() => (studio.style.boxShadow = ''), 1600);
-          }
+          themeBtn.textContent = theme === 'dark' ? '☀️' : '🌙';
+          themeBtn.title = theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
         },
       });
       const sfxBtn = el('button', {
-        class: 'btn btn-xs active',
-        text: '🔊 SFX On',
+        class: 'icon-btn',
+        type: 'button',
+        text: sfx.enabled ? '🔊' : '🔇',
+        title: sfx.enabled ? 'Sound effects on (click to mute)' : 'Sound effects off (click to unmute)',
+        'aria-label': 'Toggle sound effects',
         onclick: () => {
           sfx.enabled = !sfx.enabled;
-          sfxBtn.textContent = sfx.enabled ? '🔊 SFX On' : '🔇 SFX Off';
-          sfxBtn.classList.toggle('active', sfx.enabled);
+          sfxBtn.textContent = sfx.enabled ? '🔊' : '🔇';
+          sfxBtn.title = sfx.enabled ? 'Sound effects on (click to mute)' : 'Sound effects off (click to unmute)';
           if (sfx.enabled) sfx.click(600);
         },
       });
       hud.appendChild(themeBtn);
-      hud.appendChild(ideoBtn);
-      hud.appendChild(coalBtn);
       hud.appendChild(sfxBtn);
     }
 
+    function setTopbar(m) {
+      document.body.classList.toggle('is-home', !m);
+      homeBtn.hidden = !m;
+      currentChip.innerHTML = '';
+      currentChip.hidden = !m;
+      if (m) {
+        currentChip.appendChild(flagOf(m, 14));
+        currentChip.appendChild(el('span', { text: m.name }));
+      }
+    }
+
+    /* ---------- Home screen: country picker ---------- */
+    function showHome() {
+      if (onHome) return;
+      if (current && current.destroy) current.destroy();
+      current = null;
+      onHome = true;
+      ES.activeCountryId = null;
+      setTopbar(null);
+      document.title = BASE_TITLE;
+      app.innerHTML = '';
+
+      const search = el('input', {
+        type: 'search',
+        class: 'home-search',
+        placeholder: 'Search a country or election…',
+        'aria-label': 'Search countries',
+        autocomplete: 'off',
+      });
+      const hero = el('section', { class: 'home-hero' }, [
+        el('h1', { text: 'Choose a country' }),
+        el('p', { class: 'muted', text: 'Pick a country to explore its elections, adjust vote shares and build governing coalitions.' }),
+        search,
+      ]);
+
+      let lastId = null;
+      try { lastId = localStorage.getItem('es_last_country'); } catch (e) {}
+      const lastM = findCountry(lastId);
+      if (lastM) {
+        hero.appendChild(
+          el('button', { class: 'home-continue', type: 'button', onclick: () => { sfx.click(540); go(lastM.id); } }, [
+            el('span', { class: 'muted', text: 'Continue where you left off:' }),
+            flagOf(lastM, 14),
+            el('strong', { text: lastM.name }),
+            el('span', { text: '→' }),
+          ])
+        );
+      }
+      app.appendChild(hero);
+
+      const listed = new Set();
+      const groups = REGIONS.map((r) => ({ name: r.name, items: r.ids.map(findCountry).filter(Boolean) }));
+      groups.forEach((g) => g.items.forEach((m) => listed.add(m.id)));
+      const rest = ES.countries.filter((c) => !listed.has(c.id));
+      if (rest.length) groups.push({ name: 'Other', items: rest });
+
+      const groupsWrap = el('div', { class: 'home-groups' });
+      const cards = [];
+      groups.forEach((g) => {
+        if (!g.items.length) return;
+        const grid = el('div', { class: 'home-grid' });
+        const sec = el('section', { class: 'home-group' }, [el('h3', { class: 'home-group-title', text: g.name }), grid]);
+        g.items.forEach((m) => {
+          const card = el(
+            'button',
+            { class: 'country-card', type: 'button', 'data-id': m.id, onclick: () => { sfx.click(540); go(m.id); } },
+            [
+              el('span', { class: 'country-card-flag' }, [flagOf(m, 26)]),
+              el('span', { class: 'country-card-text' }, [
+                el('span', { class: 'country-card-name', text: m.name }),
+                el('span', { class: 'country-card-desc', text: shortDesc(m) }),
+              ]),
+              el('span', { class: 'country-card-arrow', text: '→' }),
+            ]
+          );
+          cards.push({ card, sec, haystack: [m.name, m.title, m.subtitle, g.name].join(' ').toLowerCase() });
+          grid.appendChild(card);
+        });
+        groupsWrap.appendChild(sec);
+      });
+      const empty = el('p', { class: 'home-empty muted', text: 'No matching countries.' });
+      empty.hidden = true;
+
+      search.addEventListener('input', () => {
+        const q = search.value.trim().toLowerCase();
+        const visible = new Set();
+        cards.forEach((c) => {
+          const ok = !q || c.haystack.includes(q);
+          c.card.hidden = !ok;
+          if (ok) visible.add(c.sec);
+        });
+        groupsWrap.querySelectorAll('.home-group').forEach((s) => (s.hidden = !visible.has(s)));
+        empty.hidden = visible.size > 0;
+      });
+      search.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          const first = cards.find((c) => !c.card.hidden);
+          if (first) first.card.click();
+        }
+      });
+
+      app.appendChild(groupsWrap);
+      app.appendChild(empty);
+      window.scrollTo(0, 0);
+    }
+
+    /* ---------- Country view ---------- */
     function open(id) {
-      const m = ES.countries.find((c) => c.id === id) || ES.countries[0];
-      if (!m) return;
+      const m = findCountry(id);
+      if (!m) return showHome();
       if (current && current.destroy) current.destroy();
       current = m;
+      onHome = false;
       ES.activeCountryId = m.id;
-      nav.querySelectorAll('button').forEach((b) => b.classList.toggle('active', b.dataset.id === m.id));
+      try { localStorage.setItem('es_last_country', m.id); } catch (e) {}
+      setTopbar(m);
+      document.title = (m.name || m.id) + ' – ' + BASE_TITLE;
       app.innerHTML = '';
       const head = el('div', { class: 'country-head' }, [
         el('div', { class: 'country-head-left' }, [
@@ -1804,14 +1930,30 @@
         console.error(err);
         body.appendChild(ui.note('Error rendering this simulator: ' + err.message, 'warn'));
       }
-      if (location.hash.slice(1) !== m.id) history.replaceState(null, '', '#' + m.id);
+      window.scrollTo(0, 0);
     }
-    ES.countries.forEach((c) => {
-      const b = el('button', { 'data-id': c.id }, [ES.flag(c.id, 15) || el('span', { class: 'flag', text: c.flag || '' }), el('span', { text: c.name })]);
-      b.addEventListener('click', () => { sfx.click(540); open(c.id); });
-      nav.appendChild(b);
-    });
-    window.addEventListener('hashchange', () => { if (!current || location.hash.slice(1) !== current.id) open(location.hash.slice(1)); });
-    open(location.hash.slice(1));
+
+    /* ---------- Routing: no hash = home menu, #id = country ---------- */
+    function go(id) {
+      if (location.hash.slice(1) === id) open(id);
+      else location.hash = id; // triggers route() via hashchange (keeps browser Back working)
+    }
+    function goHome() {
+      if (location.hash) history.pushState(null, '', location.pathname + location.search);
+      showHome();
+    }
+    function route() {
+      const id = location.hash.slice(1);
+      const m = findCountry(id);
+      if (m) {
+        if (!current || current.id !== m.id) open(m.id);
+      } else {
+        if (id) history.replaceState(null, '', location.pathname + location.search);
+        showHome();
+      }
+    }
+    window.addEventListener('hashchange', route);
+    window.addEventListener('popstate', route);
+    route();
   };
 })();
