@@ -157,8 +157,7 @@
       const selP = list.find((c) => c.id === state[party].p) || list[0];
       const wrap = el('div', { class: 'ticket', style: { borderLeft: `4px solid ${COLORS[party]}`, paddingLeft: '10px', marginBottom: '12px' } });
       wrap.appendChild(el('div', { style: { display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' } }, [
-        el('img', { class: 'leader-avatar-sm', src: ES.leaderImg(selP.name), alt: selP.name, style: { '--c': COLORS[party] } }),
-        ES.partyLogo({ id: party, short: party === 'D' ? 'DEM' : 'GOP', color: COLORS[party], name: party === 'D' ? 'Democratic Party' : 'Republican Party' }, { size: 'sm' }),
+        ES.partyLogo({ id: party, short: party === 'D' ? 'DEM' : 'GOP', color: COLORS[party], name: party === 'D' ? 'Democratic Party' : 'Republican Party' }),
         el('div', { class: 'pname', style: { fontWeight: '700', color: COLORS[party] }, text: `${party === 'D' ? 'Democratic' : 'Republican'} · ${selP.tag}` }),
       ]));
       const pSel = ui.select(opts, state[party].p, (v) => {
@@ -266,12 +265,13 @@
       const cards = el('div', { class: 'cands' });
       [['D', dName, dVp, 'Democratic'], ['R', rName, rVp, 'Republican']].forEach(([p, n, vp, pn]) => {
         cards.appendChild(el('div', { class: 'cand' + (winner === p ? ' win' : ''), style: { '--c': COLORS[p] } }, [
-          el('div', { style: { display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' } }, [
-            el('img', { class: 'leader-avatar-sm', src: ES.leaderImg(n), alt: n, style: { '--c': COLORS[p] } }),
-            ES.partyLogo({ id: p, short: p === 'D' ? 'DEM' : 'GOP', color: COLORS[p], name: pn }, { size: 'sm' }),
-            el('div', { class: 'cname', text: n }),
+          el('div', { class: 'cand-top' }, [
+            ES.partyLogo({ id: p, short: p === 'D' ? 'DEM' : 'GOP', color: COLORS[p], name: pn }, { size: 'lg' }),
+            el('div', {}, [
+              el('div', { class: 'cname', text: n }),
+              el('div', { class: 'cparty', text: `${pn} · VP: ${vp}` }),
+            ]),
           ]),
-          el('div', { class: 'cparty', text: `${pn} · VP: ${vp}` }),
           el('div', { class: 'cval', style: { color: COLORS[p] }, text: t[p] }),
           winner === p ? el('span', { class: 'badge', text: 'WINS PRESIDENCY' }) : null,
         ]));

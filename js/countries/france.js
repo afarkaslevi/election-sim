@@ -741,8 +741,13 @@
         const isWin = winner.id === c.id;
         candsGrid.appendChild(
           el('div', { class: 'cand' + (isWin ? ' win' : ''), style: { '--c': c.color } }, [
-            el('div', { class: 'cname', text: c.name }),
-            el('div', { class: 'cparty', text: `${c.party} · R1: ${fmt(c.r1)}%` }),
+            el('div', { class: 'cand-top' }, [
+              ES.partyLogo(c, { size: 'lg' }),
+              el('div', {}, [
+                el('div', { class: 'cname', text: c.name }),
+                el('div', { class: 'cparty', text: `${c.party} · R1: ${fmt(c.r1)}%` }),
+              ]),
+            ]),
             el('div', { class: 'cval', style: { color: c.color }, text: outrightR1 && isWin ? `${fmt(c.r1)}% (R1)` : `${fmt(r2)}%` }),
             el('div', { class: 'row' }, [
               isWin

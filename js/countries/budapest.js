@@ -891,11 +891,10 @@
       const candCards = el('div', { class: 'cands' });
       MAYOR_CANDS.slice(0, 2).forEach((c) => {
         const isWin = mayorOut.winner === c.id;
-        const pic = ES.leaderImg && ES.leaderImg(c.name);
         candCards.appendChild(
           el('div', { class: 'cand' + (isWin ? ' win' : ''), style: { '--c': c.color } }, [
             el('div', { class: 'cand-top' }, [
-              pic ? el('img', { class: 'leader-avatar-lg', src: pic, alt: c.name, style: { '--c': c.color } }) : null,
+              ES.partyLogo(c, { size: 'lg' }),
               el('div', {}, [
                 el('div', { class: 'cname', text: c.name }),
                 el('div', { class: 'cparty', text: c.party }),

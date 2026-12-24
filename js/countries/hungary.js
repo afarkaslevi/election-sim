@@ -1072,8 +1072,7 @@
       const cr = lastSim.constResults.find((x) => x.c.id === cid);
       if (!cr) return;
       const winP = lastSim.pMap[cr.winner];
-      const pic = ES.leaderImg && ES.leaderImg(winP.leader);
-      const imgHtml = pic ? `<img src="${pic}" style="width:34px;height:34px;border-radius:50%;object-fit:cover;border:2px solid ${winP.color};float:left;margin-right:8px;" />` : '';
+      const imgHtml = ES.partyLogoHtml ? ES.partyLogoHtml(winP, { float: true }) : '';
       const rowsHtml = ranked(cr.pcts)
         .slice(0, 6)
         .map(([pid, pct]) => {
@@ -1196,11 +1195,10 @@
         const lst = sim.listSeats[p.id] || 0;
         const isSuper = seats >= superMaj;
         const isMaj = seats >= majority;
-        const pic = ES.leaderImg && ES.leaderImg(p.leader);
         topCards.appendChild(
           el('div', { class: 'cand' + (isMaj ? ' win' : ''), style: { '--c': p.color } }, [
             el('div', { class: 'cand-top' }, [
-              pic ? el('img', { class: 'leader-avatar-lg', src: pic, alt: p.leader, style: { '--c': p.color } }) : null,
+              ES.partyLogo(p, { size: 'lg' }),
               el('div', {}, [
                 el('div', { class: 'cname', text: p.leader }),
                 el('div', { class: 'cparty', text: `${p.name} · ${fmt(sim.natPct[p.id], 1)}% list` }),

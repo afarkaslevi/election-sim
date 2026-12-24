@@ -13,190 +13,302 @@
     ES.countries.push(module);
   };
 
-  /* --------------------------------------------------------------------- */
-  /* Hungarian Political Leader Portraits Lookup                            */
-  /* --------------------------------------------------------------------- */
-  const LEADER_PORTRAITS = [
-    ['magyar péter', 'img/leaders/magyar_peter.jpg'],
-    ['péter magyar', 'img/leaders/magyar_peter.jpg'],
-    ['orbán', 'img/leaders/orban_viktor.jpg'],
-    ['toroczkai', 'img/leaders/toroczkai_laszlo.jpg'],
-    ['dobrev', 'img/leaders/dobrev_klara.jpg'],
-    ['gyurcsány', 'img/leaders/gyurcsany_ferenc.jpg'],
-    ['gergely kovács', 'img/leaders/kovacs_gergely.jpg'],
-    ['kovács gergely', 'img/leaders/kovacs_gergely.jpg'],
-    ['márki-zay', 'img/leaders/marki_zay_peter.jpg'],
-    ['karácsony', 'img/leaders/karacsony_gergely.jpg'],
-    ['vitézy', 'img/leaders/vitezy_david.jpg'],
-    ['szentkirályi', 'img/leaders/szentkiralyi_alexandra.jpg'],
-    ['baranyi', 'img/leaders/baranyi_krisztina.jpg'],
-    ['vona', 'img/leaders/vona_gabor.jpg'],
-    ['szél', 'img/leaders/szel_bernadett.jpg'],
-    ['fekete-győr', 'img/leaders/fekete_gyor_andras.jpg'],
-    ['schiffer', 'img/leaders/schiffer_andras.jpg'],
-    ['mesterházy', 'img/leaders/mesterhazy_attila.jpg'],
-    ['ibolya dávid', 'img/leaders/david_ibolya.jpg'],
-    ['kuncze', 'img/leaders/kuncze_gabor.jpg'],
-    ['medgyessy', 'img/leaders/medgyessy_peter.jpg'],
-    ['nyers', 'img/leaders/nyers_rezso.jpg'],
-    ['horn', 'img/leaders/horn_gyula.jpg'],
-    ['torgyán', 'img/leaders/torgyan_jozsef.jpg'],
-    ['csurka', 'img/leaders/csurka_istvan.jpg'],
-    ['bálint magyar', 'img/leaders/magyar_balint.jpg'],
-    ['pető', 'img/leaders/peto_ivan.jpg'],
-    ['jános kis', 'img/leaders/kis_janos.jpg'],
-    ['antall', 'img/leaders/antall_jozsef.jpg'],
-    ['boross', 'img/leaders/boross_peter.jpg'],
-    ['lezsák', 'img/leaders/lezsak_sandor.jpg'],
-    ['surján', 'img/leaders/surjan_laszlo.jpg'],
-    ['keresztes', 'img/leaders/keresztes_sandor.jpg'],
-    ['ferenc józsef nagy', 'img/leaders/nagy_ferenc_jozsef.jpg'],
-    ['thürmer', 'img/leaders/thuermer_gyula.jpg'],
-  ];
 
-  const WIKI_PORTRAIT_CACHE = {};
-  const WIKI_TITLE_OVERRIDES = {
-    'Frank Underwood': 'Kevin_Spacey',
-    'Claire Underwood': 'Robin_Wright',
-    'Will Conway': 'Joel_Kinnaman',
-    'Heather Dunbar': 'Elizabeth_Marvel',
-    'Jackie Sharp': 'Molly_Parker',
-    'Catherine Durant': 'Jayne_Atkinson',
-    'J.D. Vance': 'JD_Vance',
-    'Mette Frederiksen': 'Mette_Frederiksen',
-    'Troels Lund Poulsen': 'Troels_Lund_Poulsen',
-    'Lars Løkke Rasmussen': 'Lars_Løkke_Rasmussen',
-    'Alex Vanopslagh': 'Alex_Vanopslagh',
-    'Pia Olsen Dyhr': 'Pia_Olsen_Dyhr',
-    'Morten Messerschmidt': 'Morten_Messerschmidt',
-    'Inger Støjberg': 'Inger_Støjberg',
-    'Pelle Dragsted': 'Pelle_Dragsted',
-    'Volodymyr Zelensky': 'Volodymyr_Zelenskyy',
-    'Petro Poroshenko': 'Petro_Poroshenko',
-    'Yulia Tymoshenko': 'Yulia_Tymoshenko',
-    'Yuriy Boyko': 'Yuriy_Boyko',
-    'Sviatoslav Vakarchuk': 'Sviatoslav_Vakarchuk',
-    'Vladimir Putin': 'Vladimir_Putin',
-    'Gennady Zyuganov': 'Gennady_Zyuganov',
-    'Grigory Yavlinsky': 'Grigory_Yavlinsky',
-    'Vladimir Zhirinovsky': 'Vladimir_Zhirinovsky',
-    'Alexei Navalny': 'Alexei_Navalny',
-    'Sergey Sobyanin': 'Sergey_Sobyanin',
-    'Donald Tusk': 'Donald_Tusk',
-    'Jarosław Kaczyński': 'Jarosław_Kaczyński',
-    'Rafał Trzaskowski': 'Rafał_Trzaskowski',
-    'Karol Nawrocki': 'Karol_Nawrocki',
-    'Sławomir Mentzen': 'Sławomir_Mentzen',
-    'Szymon Hołownia': 'Szymon_Hołownia',
-    'Liz Truss': 'Liz_Truss',
-    'Rishi Sunak': 'Rishi_Sunak',
-    'Penny Mordaunt': 'Penny_Mordaunt',
-    'Kemi Badenoch': 'Kemi_Badenoch',
-    'Tom Tugendhat': 'Tom_Tugendhat',
-    'Suella Braverman': 'Suella_Braverman',
-    'Nadhim Zahawi': 'Nadhim_Zahawi',
-    'Jeremy Hunt': 'Jeremy_Hunt',
-    'Keir Starmer': 'Keir_Starmer',
-    'Nigel Farage': 'Nigel_Farage',
-    'Ed Davey': 'Ed_Davey',
-    'Tony Blair': 'Tony_Blair',
-    'John Major': 'John_Major',
-    'Boris Johnson': 'Boris_Johnson',
-    'Jeremy Corbyn': 'Jeremy_Corbyn',
-    'Paddy Ashdown': 'Paddy_Ashdown',
-    'Alex Salmond': 'Alex_Salmond',
-    'David Trimble': 'David_Trimble',
-    'Betty Boothroyd': 'Betty_Boothroyd',
-    'Nicola Sturgeon': 'Nicola_Sturgeon',
-    'Zohran Mamdani': 'Zohran_Mamdani',
-    'Andrew Cuomo': 'Andrew_Cuomo',
-    'Curtis Sliwa': 'Curtis_Sliwa',
+  /* --------------------------------------------------------------------- */
+  /* Official Circular Party Logos (Politician portraits disabled)          */
+  /* --------------------------------------------------------------------- */
+  ES.leaderImg = function () {
+    return null;
   };
-  const PORTRAIT_PALETTE = [
-    ['#1d4ed8', '#93c5fd'], ['#b91c1c', '#fca5a5'], ['#047857', '#6ee7b7'],
-    ['#6d28d9', '#c4b5fd'], ['#b45309', '#fcd34d'], ['#0f766e', '#5eead4'],
-    ['#be123c', '#fda4af'], ['#1e3a8a', '#bfdbfe'], ['#374151', '#d1d5db'],
-  ];
 
-  function resolveWikiPortrait(cleanName) {
-    if (WIKI_PORTRAIT_CACHE[cleanName] !== undefined) return;
-    WIKI_PORTRAIT_CACHE[cleanName] = null;
-    const wikiTitle = WIKI_TITLE_OVERRIDES[cleanName] || cleanName.replace(/\s+/g, '_');
-    fetch('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(wikiTitle))
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        if (d && d.thumbnail && d.thumbnail.source) {
-          WIKI_PORTRAIT_CACHE[cleanName] = d.thumbnail.source;
-          document.querySelectorAll('img[data-leader="' + CSS.escape(cleanName) + '"]').forEach((img) => {
-            img.src = d.thumbnail.source;
-          });
-        }
-      })
-      .catch(() => {});
-  }
+  // Country-scoped exact ID -> img/parties/<slug>.png
+  const PARTY_LOGO_BY_CID = {
+    hungary: {
+      TISZA: 'hu_tisza', FIDESZ: 'hu_fidesz', FIDESZ_1990: 'hu_fidesz_1990', KDNP: 'hu_kdnp',
+      MIHAZANK: 'hu_mihazank', DK: 'hu_dk', MSZP: 'hu_mszp', MKKP: 'hu_mkkp', MOMENTUM: 'hu_momentum',
+      JOBBIK: 'hu_jobbik', JOBBIK_EARLY: 'hu_jobbik', LMP: 'hu_lmp', SZDSZ: 'hu_szdsz', MDF: 'hu_mdf',
+      FKGP: 'hu_fkgp', MIEP: 'hu_miep', MSZMP: 'hu_mszmp', MEMO: 'hu_memo', EM: 'hu_em',
+      UNITY: 'hu_unity', MNOO: 'hu_mnoo',
+    },
+    budapest: {
+      tisza: 'hu_tisza', fidesz: 'hu_fidesz', dk: 'hu_dk', mkkp: 'hu_mkkp',
+      vitezy_list: 'bp_vitezy', vitezy: 'bp_vitezy', karacsony: 'hu_parbeszed',
+      grundtner: 'hu_mihazank', mayor_ind: 'hu_parbeszed',
+    },
+    eu: {
+      EPP: 'eu_epp', SD: 'eu_sd', RENEW: 'eu_renew', GREENS: 'eu_greens',
+      ECR: 'eu_ecr', PFE: 'eu_pfe', ESN: 'eu_esn', LEFT: 'eu_left',
+    },
+    germany: {
+      CDU: 'de_cdu', CSU: 'de_csu', SPD: 'de_spd', GRUNE: 'de_grune', AFD: 'de_afd',
+      FDP: 'de_fdp', LINKE: 'de_linke', BSW: 'de_bsw', FW: 'de_fw', SSW: 'de_ssw',
+    },
+    france: {
+      rn: 'fr_rn', ren: 'fr_ren', attal: 'fr_ren', hor: 'fr_hor', philippe: 'fr_hor',
+      modem: 'fr_modem', lfi: 'fr_lfi', melenchon: 'fr_lfi', ps: 'fr_ps',
+      glucksmann: 'fr_pp', eco: 'fr_eco', tondelier: 'fr_eco', pcf: 'fr_pcf',
+      roussel: 'fr_pcf', lr: 'fr_lr', retailleau: 'fr_lr', udr: 'fr_udr',
+      rec: 'fr_rec', zemmour: 'fr_rec', nda: 'fr_dlf', div: 'fr_liot',
+    },
+    uk: {
+      lab: 'uk_lab', con: 'uk_con', ld: 'uk_ld', ref: 'uk_ref', green: 'uk_green',
+      snp: 'uk_snp', pc: 'uk_pc', sf: 'uk_sf', dup: 'uk_dup', apni: 'uk_apni',
+      sdlp: 'uk_sdlp', uup: 'uk_uup', tuv: 'uk_tuv', speaker: 'uk_speaker',
+      sunak: 'uk_con', truss: 'uk_con', mordaunt: 'uk_con', badenoch: 'uk_con',
+      tugendhat: 'uk_con', braverman: 'uk_con', hunt: 'uk_con', zahawi: 'uk_con',
+    },
+    usa: {
+      DEM: 'us_dem', D: 'us_dem', GOP: 'us_gop', R: 'us_gop',
+      MAMDANI: 'us_dem', SLIWA: 'us_gop',
+      newsom: 'us_dem', harris: 'us_dem', biden: 'us_dem', barack_obama: 'us_dem',
+      michelle_obama: 'us_dem', clinton: 'us_dem', sanders: 'us_dem', buttigieg: 'us_dem',
+      aoc: 'us_dem', frank_underwood: 'us_dem', claire_underwood: 'us_dem',
+      heather_dunbar: 'us_dem', jackie_sharp: 'us_dem', catherine_durant: 'us_dem',
+      trump: 'us_gop', vance: 'us_gop', rubio: 'us_gop', desantis: 'us_gop',
+      romney: 'us_gop', cruz: 'us_gop', ryan: 'us_gop', ramaswamy: 'us_gop',
+      abbott: 'us_gop', carlson: 'us_gop', will_conway: 'us_gop',
+    },
+    canada: {
+      LPC: 'ca_lpc', CPC: 'ca_cpc', BQ: 'ca_bq', NDP: 'ca_ndp', GPC: 'ca_gpc', PPC: 'ca_ppc',
+    },
+    denmark: {
+      A: 'dk_a', V: 'dk_v', M: 'dk_m', SF: 'dk_sf', AE: 'dk_ae', I: 'dk_i',
+      C: 'dk_c', O_RED: 'dk_o_red', B: 'dk_b', O_DPP: 'dk_o_dpp', ALT: 'dk_alt', H: 'dk_h',
+      GL_IA: 'dk_gl_ia', GL_NAL: 'dk_gl_nal', FO_JF: 'dk_fo_jf', FO_SB: 'dk_fo_sb',
+    },
+    italy: {
+      FDI: 'it_fdi', PD: 'it_pd', M5S: 'it_m5s', LEGA: 'it_lega', FI: 'it_fi',
+      AZIV: 'it_aziv', AVS: 'it_avs', PE: 'it_pe', NM: 'it_nm', SVP: 'it_svp',
+    },
+    spain: {
+      PP: 'es_pp', PSOE: 'es_psoe', VOX: 'es_vox', SUMAR: 'es_sumar', PODEMOS: 'es_podemos',
+      ERC: 'es_erc', JUNTS: 'es_junts', BILDU: 'es_bildu', PNV: 'es_pnv',
+      BNG: 'es_bng', CC: 'es_cc', SALF: 'es_salf',
+    },
+    israel: {
+      LIKUD: 'il_likud', YA: 'il_ya', NU: 'il_nu', SHAS: 'il_shas', UTJ: 'il_utj',
+      RZ: 'il_rz', OY: 'il_oy', YB: 'il_yb', DEM: 'il_dem', RAAM: 'il_raam',
+      HADASH: 'il_hadash', BALAD: 'il_balad', BENNETT: 'il_bennett', YASHAR: 'il_yashar',
+    },
+    poland: {
+      KO: 'pl_ko', PIS: 'pl_pis', TD: 'pl_td', LEWICA: 'pl_lewica', KONF: 'pl_konf',
+      TRZASKOWSKI: 'pl_ko', NAWROCKI: 'pl_pis', MENTZEN: 'pl_konf',
+      HOLOWNIA: 'pl_td', BIEJAT: 'pl_lewica', ZANDBERG: 'pl_razem', BRAUN: 'pl_kkp',
+    },
+    ukraine: {
+      SN: 'ua_sn', ZELENSKY: 'ua_sn', OPZZH: 'ua_opzzh', BOYKO: 'ua_opzzh',
+      BAT: 'ua_bat', TYMOSHENKO: 'ua_bat', PES: 'ua_pes', POROSHENKO: 'ua_pes',
+      HOLOS: 'ua_holos', HRYTSENKO: 'ua_hrytsenko', SMESHKO: 'ua_smeshko', LYASHKO: 'ua_lyashko',
+    },
+    russia: {
+      UR: 'ru_ur', PUTIN: 'ru_ur', SOBYANIN: 'ru_ur',
+      KPRF: 'ru_kprf', ZYUGANOV: 'ru_kprf', MELNIKOV: 'ru_kprf',
+      LDPR: 'ru_ldpr', ZHIRINOVSKY: 'ru_ldpr', DEGTYARYOV: 'ru_ldpr',
+      RODINA: 'ru_rodina', YABLOKO: 'ru_yabloko', YAVLINSKY: 'ru_yabloko', MITROKHIN: 'ru_yabloko',
+      SPS: 'ru_sps', LEVICHEV: 'ru_sr', NAVALNY: 'ru_parnas',
+    },
+  };
 
-  ES.leaderImg = function (str) {
-    if (!str) return null;
-    const low = String(str).toLowerCase();
-    for (let i = 0; i < LEADER_PORTRAITS.length; i++) {
-      if (low.includes(LEADER_PORTRAITS[i][0])) return LEADER_PORTRAITS[i][1];
+  // Country-scoped normalized name / short-label matchers (for resultsTable rows without `id`)
+  const PARTY_LOGO_BY_NAME = {
+    hungary: [
+      ['tisza', 'hu_tisza'], ['fidesz', 'hu_fidesz'], ['kdnp', 'hu_kdnp'], ['mi hazánk', 'hu_mihazank'],
+      ['dk', 'hu_dk'], ['mszp', 'hu_mszp'], ['mkkp', 'hu_mkkp'], ['momentum', 'hu_momentum'],
+      ['jobbik', 'hu_jobbik'], ['miép–jobbik', 'hu_miep'], ['miép', 'hu_miep'], ['lmp', 'hu_lmp'],
+      ['szdsz', 'hu_szdsz'], ['mdf', 'hu_mdf'], ['fkgp', 'hu_fkgp'], ['mszmp', 'hu_mszmp'],
+      ['memo', 'hu_memo'], ['megoldás', 'hu_memo'], ['egységben', 'hu_em'],
+      ['összefogás', 'hu_unity'], ['mnoö', 'hu_mnoo'],
+    ],
+    budapest: [
+      ['tisza', 'hu_tisza'], ['fidesz', 'hu_fidesz'], ['dk', 'hu_dk'], ['mkkp', 'hu_mkkp'],
+      ['vitézy', 'bp_vitezy'], ['karácsony', 'hu_parbeszed'], ['párbeszéd', 'hu_parbeszed'],
+      ['mi hazánk', 'hu_mihazank'], ['grundtner', 'hu_mihazank'],
+    ],
+    eu: [
+      ['epp', 'eu_epp'], ['s&d', 'eu_sd'], ['socialists', 'eu_sd'], ['renew', 'eu_renew'],
+      ['greens', 'eu_greens'], ['ecr', 'eu_ecr'], ['pfe', 'eu_pfe'], ['patriots', 'eu_pfe'],
+      ['esn', 'eu_esn'], ['sovereign', 'eu_esn'], ['the left', 'eu_left'], ['gue/ngl', 'eu_left'],
+    ],
+    germany: [
+      ['cdu', 'de_cdu'], ['csu', 'de_csu'], ['spd', 'de_spd'], ['grüne', 'de_grune'], ['greens', 'de_grune'],
+      ['afd', 'de_afd'], ['fdp', 'de_fdp'], ['linke', 'de_linke'], ['bsw', 'de_bsw'],
+      ['fw', 'de_fw'], ['freie wähler', 'de_fw'], ['ssw', 'de_ssw'],
+    ],
+    france: [
+      ['rassemblement national', 'fr_rn'], ['rn', 'fr_rn'], ['renaissance', 'fr_ren'], ['horizons', 'fr_hor'],
+      ['modem', 'fr_modem'], ['insoumise', 'fr_lfi'], ['lfi', 'fr_lfi'], ['place publique', 'fr_pp'],
+      ['socialiste', 'fr_ps'], ['ps', 'fr_ps'], ['écologistes', 'fr_eco'], ['eelv', 'fr_eco'],
+      ['communiste', 'fr_pcf'], ['pcf', 'fr_pcf'], ['républicains', 'fr_lr'], ['lr', 'fr_lr'],
+      ['udr', 'fr_udr'], ['reconquête', 'fr_rec'], ['debout', 'fr_dlf'], ['dlf', 'fr_dlf'], ['liot', 'fr_liot'],
+    ],
+    uk: [
+      ['referendum party', 'uk_referendum'], ['brexit party', 'uk_brexit'], ['reform uk', 'uk_ref'],
+      ['labour', 'uk_lab'], ['conservative', 'uk_con'], ['liberal democrats', 'uk_ld'],
+      ['green', 'uk_green'], ['scottish national', 'uk_snp'], ['snp', 'uk_snp'],
+      ['plaid cymru', 'uk_pc'], ['sinn féin', 'uk_sf'], ['dup', 'uk_dup'], ['democratic unionist', 'uk_dup'],
+      ['alliance', 'uk_apni'], ['sdlp', 'uk_sdlp'], ['uup', 'uk_uup'], ['ulster unionist', 'uk_uup'],
+      ['tuv', 'uk_tuv'], ['traditional unionist', 'uk_tuv'], ['speaker', 'uk_speaker'],
+      ['rishi sunak', 'uk_con'], ['liz truss', 'uk_con'], ['penny mordaunt', 'uk_con'],
+      ['kemi badenoch', 'uk_con'], ['tom tugendhat', 'uk_con'], ['suella braverman', 'uk_con'],
+      ['jeremy hunt', 'uk_con'], ['nadhim zahawi', 'uk_con'],
+    ],
+    usa: [
+      ['democrat', 'us_dem'], ['republican', 'us_gop'], ['gop', 'us_gop'],
+    ],
+    canada: [
+      ['liberal', 'ca_lpc'], ['conservative', 'ca_cpc'], ['bloc', 'ca_bq'],
+      ['new democratic', 'ca_ndp'], ['ndp', 'ca_ndp'], ['green', 'ca_gpc'], ["people's party", 'ca_ppc'], ['ppc', 'ca_ppc'],
+    ],
+    denmark: [
+      ['socialdemokratiet', 'dk_a'], ['venstre', 'dk_v'], ['moderaterne', 'dk_m'],
+      ['socialistisk', 'dk_sf'], ['danmarksdemokraterne', 'dk_ae'], ['liberal alliance', 'dk_i'],
+      ['konservative', 'dk_c'], ['enhedslisten', 'dk_o_red'], ['radikale', 'dk_b'],
+      ['dansk folkeparti', 'dk_o_dpp'], ['alternativet', 'dk_alt'], ['borgernes', 'dk_h'],
+      ['inuit ataqatigiit', 'dk_gl_ia'], ['naleraq', 'dk_gl_nal'],
+      ['union party (faroes)', 'dk_fo_sb'], ['sambandsfl', 'dk_fo_sb'],
+      ['social democratic party (faroes)', 'dk_fo_jf'], ['javnaðarfl', 'dk_fo_jf'],
+    ],
+    italy: [
+      ['fratelli', 'it_fdi'], ['fdi', 'it_fdi'], ['partito democratico', 'it_pd'], ['pd', 'it_pd'],
+      ['5 stelle', 'it_m5s'], ['m5s', 'it_m5s'], ['lega', 'it_lega'], ['forza italia', 'it_fi'],
+      ['azione', 'it_aziv'], ['az–iv', 'it_aziv'], ['verdi e sinistra', 'it_avs'], ['avs', 'it_avs'],
+      ['+europa', 'it_pe'], ['noi mod', 'it_nm'], ['svp', 'it_svp'], ['südtiroler', 'it_svp'],
+    ],
+    spain: [
+      ['partido popular', 'es_pp'], ['psoe', 'es_psoe'], ['socialista obrero', 'es_psoe'],
+      ['vox', 'es_vox'], ['sumar', 'es_sumar'], ['podemos', 'es_podemos'],
+      ['erc', 'es_erc'], ['esquerra', 'es_erc'], ['junts', 'es_junts'],
+      ['bildu', 'es_bildu'], ['pnv', 'es_pnv'], ['bng', 'es_bng'],
+      ['coalición canaria', 'es_cc'], ['cc / reg', 'es_cc'], ['salf', 'es_salf'], ['fiesta', 'es_salf'],
+    ],
+    israel: [
+      ['likud', 'il_likud'], ['yesh atid', 'il_ya'], ['blue & white', 'il_nu'], ['blue and white', 'il_nu'],
+      ['national unity', 'il_nu'], ['shas', 'il_shas'], ['utj', 'il_utj'], ['torah judaism', 'il_utj'],
+      ['religious zionism', 'il_rz'], ['otzma', 'il_oy'], ['beiteinu', 'il_yb'],
+      ['the democrats', 'il_dem'], ["ra'am", 'il_raam'], ['united arab', 'il_raam'],
+      ['hadash', 'il_hadash'], ['balad', 'il_balad'], ['bennett', 'il_bennett'], ['yashar', 'il_yashar'],
+    ],
+    poland: [
+      ['koalicja obywatelska', 'pl_ko'], ['civic coalition', 'pl_ko'], ['ko', 'pl_ko'],
+      ['prawo i sprawiedliwość', 'pl_pis'], ['law and justice', 'pl_pis'], ['pis', 'pl_pis'],
+      ['trzecia droga', 'pl_td'], ['third way', 'pl_td'], ['lewica', 'pl_lewica'], ['new left', 'pl_lewica'],
+      ['konfederacja', 'pl_konf'], ['confederation', 'pl_konf'], ['razem', 'pl_razem'], ['kkp', 'pl_kkp'],
+    ],
+    ukraine: [
+      ['servant of the people', 'ua_sn'], ['sluha narodu', 'ua_sn'], ['opposition platform', 'ua_opzzh'],
+      ['opzzh', 'ua_opzzh'], ['batkivshchyna', 'ua_bat'], ['fatherland', 'ua_bat'],
+      ['european solidarity', 'ua_pes'], ['euro. solidarity', 'ua_pes'], ['holos', 'ua_holos'],
+      ['civil position', 'ua_hrytsenko'], ['strength and honor', 'ua_smeshko'], ['radical party', 'ua_lyashko'],
+    ],
+    russia: [
+      ['united russia', 'ru_ur'], ['unity', 'ru_ur'], ['kprf', 'ru_kprf'], ['communist', 'ru_kprf'],
+      ['ldpr', 'ru_ldpr'], ['liberal democratic', 'ru_ldpr'], ['rodina', 'ru_rodina'], ['motherland', 'ru_rodina'],
+      ['yabloko', 'ru_yabloko'], ['sps', 'ru_sps'], ['right forces', 'ru_sps'],
+      ['just russia', 'ru_sr'], ['parnas', 'ru_parnas'],
+    ],
+  };
+
+  ES.partyLogoUrl = function (p, countryId) {
+    if (!p) return null;
+    if (p.logoUrl) return p.logoUrl;
+    const cid = countryId || ES.activeCountryId || location.hash.slice(1) || 'hungary';
+    const rawId = typeof p === 'string' ? p : p.id;
+    const nameStr = typeof p === 'object' ? String(p.name || p.party || p.short || p.shortParty || '').trim() : '';
+    const lowName = nameStr.toLowerCase();
+
+    // UK historical disambiguation when id === 'ref' (Referendum Party 1997 vs Brexit Party 2019 vs Reform UK 2024)
+    if (cid === 'uk' && lowName) {
+      if (lowName.includes('referendum')) return 'img/parties/uk_referendum.png';
+      if (lowName.includes('brexit')) return 'img/parties/uk_brexit.png';
     }
-    const clean = String(str).replace(/🃏/g, '').split('/')[0].split('&')[0].split('(')[0].trim();
-    if (!clean || clean === 'Various' || clean === 'Unaffiliated' || clean === 'TBD' || clean.length < 3) return null;
-    if (WIKI_PORTRAIT_CACHE[clean]) return WIKI_PORTRAIT_CACHE[clean];
-    resolveWikiPortrait(clean);
-    const words = clean.replace(/[^a-zA-ZÀ-ÿ0-9\s-]/g, '').trim().split(/\s+/);
-    const initials = (words[0]?.[0] || 'P') + (words.length > 1 ? words[words.length - 1][0] : '');
-    let h = 0;
-    for (let i = 0; i < clean.length; i++) h = (h * 31 + clean.charCodeAt(i)) >>> 0;
-    const [bg1, bg2] = PORTRAIT_PALETTE[h % PORTRAIT_PALETTE.length];
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${bg1}"/><stop offset="100%" stop-color="#0f172a"/></linearGradient></defs><rect width="64" height="64" rx="32" fill="url(#g)"/><circle cx="32" cy="24" r="11" fill="${bg2}" opacity="0.32"/><path d="M12,58 C14,42 50,42 52,58" fill="${bg2}" opacity="0.28"/><text x="32" y="37" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="21" fill="#ffffff">${initials.toUpperCase()}</text></svg>`;
-    setTimeout(() => {
-      document.querySelectorAll('img.leader-avatar, img.leader-avatar-sm').forEach((img) => {
-        if (!img.dataset.leader && img.alt) {
-          const cName = String(img.alt).replace(/🃏/g, '').split('/')[0].split('&')[0].split('(')[0].trim();
-          img.dataset.leader = cName;
-          if (WIKI_PORTRAIT_CACHE[cName]) img.src = WIKI_PORTRAIT_CACHE[cName];
-        }
-      });
-    }, 20);
-    return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+    // Hungary historical Fidesz 1990–1994 logo vs 1998+ orange logo
+    if (cid === 'hungary' && (rawId === 'FIDESZ' || lowName.startsWith('fidesz')) && !lowName.includes('kdnp')) {
+      const yr = ES.getActiveHungaryEra ? ES.getActiveHungaryEra() : '';
+      if (yr.startsWith('1990') || yr.startsWith('1994') || rawId === 'FIDESZ_1990' || lowName.includes('90–94') || lowName.includes('young democrats')) {
+        return 'img/parties/hu_fidesz_1990.png';
+      }
+    }
+
+    const byId = PARTY_LOGO_BY_CID[cid];
+    if (byId && rawId) {
+      const slug = byId[rawId] || byId[String(rawId).toUpperCase()] || byId[String(rawId).toLowerCase()];
+      if (slug) return 'img/parties/' + slug + '.png';
+    }
+    const rules = PARTY_LOGO_BY_NAME[cid];
+    if (rules && lowName) {
+      // Exact match first, then substring match
+      const stripped = lowName.replace(/\s*\(\d+\)\s*$/, '').trim();
+      for (let i = 0; i < rules.length; i++) {
+        if (stripped === rules[i][0]) return 'img/parties/' + rules[i][1] + '.png';
+      }
+      for (let i = 0; i < rules.length; i++) {
+        if (rules[i][0].length >= 3 && stripped.includes(rules[i][0])) return 'img/parties/' + rules[i][1] + '.png';
+      }
+    }
+    return null;
   };
 
-  const PARTY_SYMBOLS = {
-    A: '🌹', SPD: '🌹', PSOE: '🌹', lab: '🌹', MSZP: '🌹', SD: '🌹', ps: '🌹', LEWICA: '🌹',
-    Ø: '★', O_RED: '★', LINKE: '★', LEFT: '★', lfi: '★', pcf: '☭', KPRF: '☭', ZYUGANOV: '☭', MSZMP: '☭', SUMAR: '★', PODEMOS: '🟣',
-    SF: '🌿', F: '🌿', GRUNE: '🌻', GREENS: '🌻', green: '🌍', GPC: '🌍', eco: '🌻', ALT: '🌱', Å: '🌱', LMP: '🌱', YABLOKO: '🍏', YAVLINSKY: '🍏',
-    ld: '🕊️', V: '🛡️', I: '⚡', B: '🧭', M: '🟣', FDP: '⚡', RENEW: '⚡', LPC: '🍁', KO: '🧡',
-    con: '🌳', C: '🛡️', CDU: '✚', CSU: '🦁', EPP: '★', PP: '🕊️', lr: '🇫🇷', PIS: '🦅', CPC: '🍁', FIDESZ: '🍊', TISZA: '🌊',
-    DEM: '🫏', D: '🫏', GOP: '🐘', R: '🐘',
-    SN: '🔱', ZELENSKY: '🔱', PES: '🇪🇺', POROSHENKO: '🇪🇺', BAT: '❤️', TYMOSHENKO: '❤️', OPZZH: '🕊️', HOLOS: '🎸',
-    UR: '🐻', PUTIN: '🇷🇺', LDPR: '🦅', ZHIRINOVSKY: '🦅', RODINA: '🚩', NAVALNY: '⚡', SOBYANIN: '🏛️',
-    TD: '🍀', KONF: '⚔️', MENTZEN: '⚔️', TRZASKOWSKI: '🇵🇱', NAWROCKI: '🦅',
-    O_DPP: '🇩🇰', O: '🇩🇰', AE: '🇩🇰', Æ: '🇩🇰', H: '🛡️',
-    ref: '➡️', AFD: '➡️', rn: '🔥', VOX: '🛡️', FDI: '🔥', LIKUD: '🕎',
-  };
+  function fallbackMonogram(p) {
+    const raw = String(p.short || p.shortParty || p.code || p.name || p.id || '?')
+      .replace(/🃏/g, '')
+      .trim();
+    if (/^ind/i.test(raw)) return 'IND';
+    if (/^oth/i.test(raw)) return 'OTH';
+    const token = raw.split(/[\s/–—-]+/)[0] || '?';
+    return token.slice(0, 3).toUpperCase();
+  }
 
   ES.partyLogo = function (p, opt = {}) {
     if (!p) return null;
     const color = p.color || '#3b82f6';
+    const sizeCls = opt.size === 'sm' ? ' party-logo-sm' : opt.size === 'lg' ? ' party-logo-lg' : '';
+    const url = ES.partyLogoUrl(p, opt.countryId);
+    const title = p.name || p.party || p.short || p.id || '';
+    if (url) {
+      const wrap = el('span', {
+        class: 'party-logo has-img' + sizeCls,
+        style: { '--p-color': color },
+        title,
+      });
+      const img = el('img', {
+        src: url,
+        alt: title,
+        decoding: 'async',
+      });
+      img.addEventListener('error', () => {
+        wrap.classList.remove('has-img');
+        wrap.style.background = color;
+        wrap.style.color = util.textOn ? util.textOn(color) : '#fff';
+        wrap.textContent = fallbackMonogram(p);
+      });
+      wrap.appendChild(img);
+      return wrap;
+    }
     const txtColor = util.textOn ? util.textOn(color) : '#ffffff';
-    let label = (p.short || p.shortParty || p.code || (p.name ? p.name.split(' ')[0] : p.id || '')).slice(0, 5);
-    const sym = p.logo || PARTY_SYMBOLS[p.id] || PARTY_SYMBOLS[p.short] || PARTY_SYMBOLS[label] || '';
-    const isSm = opt.size === 'sm';
     return el('span', {
-      class: isSm ? 'party-logo party-logo-sm' : 'party-logo',
+      class: 'party-logo' + sizeCls,
       style: {
         background: color,
         '--p-color': color,
         color: txtColor,
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: '3px',
       },
-      title: p.name ? `${p.name} (${label})` : label,
-      html: sym ? `<span>${sym}</span><span>${label}</span>` : label,
+      title,
+      text: fallbackMonogram(p),
     });
+  };
+
+  ES.partyLogoHtml = function (p, opt = {}) {
+    if (!p) return '';
+    const color = p.color || '#3b82f6';
+    const url = ES.partyLogoUrl(p, opt.countryId);
+    const sz = opt.size === 'sm' ? 26 : 34;
+    const floatCss = opt.float ? 'float:left;margin-right:8px;' : 'display:inline-flex;vertical-align:middle;margin-right:6px;';
+    if (url) {
+      return `<span class="party-logo has-img" style="--p-color:${color};width:${sz}px;height:${sz}px;min-width:${sz}px;${floatCss}"><img src="${url}" alt="" /></span>`;
+    }
+    const txt = fallbackMonogram(p);
+    const tc = util.textOn ? util.textOn(color) : '#fff';
+    return `<span class="party-logo" style="--p-color:${color};background:${color};color:${tc};width:${sz}px;height:${sz}px;min-width:${sz}px;font-size:9px;${floatCss}">${txt}</span>`;
   };
 
   /* --------------------------------------------------------------------- */
@@ -875,7 +987,6 @@
       let idx = 0;
       const tip = ES.ui.tooltip();
       active.forEach((p) => {
-        const pic = p.img || ES.leaderImg(p.leader || p.name);
         const ideo = ES.getIdeology(p);
         for (let s = 0; s < p.seats && idx < seats.length; s++, idx++) {
           const st = seats[idx];
@@ -887,7 +998,7 @@
           c.setAttribute('data-party', p.id);
           c.addEventListener('mouseenter', (e) => {
             svg.querySelectorAll(`circle[data-party="${CSS.escape(p.id)}"]`).forEach((x) => x.classList.add('hl'));
-            const imgHtml = pic ? `<img src="${pic}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid ${p.color};float:left;margin-right:8px;" />` : '';
+            const imgHtml = ES.partyLogoHtml(p, { float: true });
             const ideoHtml = ideo
               ? `<div style="margin-top:4px;padding-top:4px;border-top:1px solid rgba(255,255,255,0.12);font-size:11px">
                   <span style="color:var(--gold);font-weight:700">🧭 ${ideo.pos}</span> · <b>${Number(ideo.score).toFixed(1)}/10</b><br>
@@ -1063,18 +1174,11 @@
       range.addEventListener('input', () => set(range.value, range));
       num.addEventListener('change', () => set(num.value, num));
 
-      const ideoForPic = ES.getIdeology(p); const pic = p.img || ES.leaderImg(p.leader) || (ideoForPic && ES.leaderImg(ideoForPic.leader)) || ES.leaderImg(p.name);
       const ideo = ES.getIdeology(p);
       const badge = ideo ? ES.ideologyBadge(ideo) : null;
-      const logoBadge = ES.partyLogo(p);
       const row = el('div', { class: 'slider-row' }, [
         el('div', { class: 'slider-label' }, [
-          pic
-            ? el('div', { style: { display: 'flex', alignItems: 'center', gap: '6px' } }, [
-                el('img', { class: 'leader-avatar', src: pic, alt: p.leader || p.name, style: { '--c': p.color } }),
-                logoBadge,
-              ])
-            : logoBadge,
+          ES.partyLogo(p),
           el('div', { class: 'slider-names' }, [
             el('div', { class: 'pname-row' }, [
               el('span', { class: 'pname', text: p.name }),
@@ -1130,18 +1234,16 @@
     t.appendChild(el('thead', {}, el('tr', {}, [el('th', { text: opts.nameLabel || 'Party' }), ...cols.map((c) => el('th', { text: c.label }))])));
     const tb = el('tbody');
     rows.forEach((r) => {
-      const ideoForPic = ES.getIdeology(r); const pic = r.img || ES.leaderImg(r.leader) || (ideoForPic && ES.leaderImg(ideoForPic.leader)) || ES.leaderImg(r.name);
       const ideo = ES.getIdeology(r);
       const badge = ideo ? ES.ideologyBadge(ideo) : null;
       tb.appendChild(
         el('tr', { class: r.dim ? 'dim' : '' }, [
           el('td', {}, [
-            pic ? el('img', { class: 'leader-avatar-sm', src: pic, alt: r.leader || r.name, style: { '--c': r.color } }) : null,
             ES.partyLogo(r, { size: 'sm' }),
             el('span', { class: 'rname', text: r.name }),
             badge,
-            r.leader ? el('span', { class: 'rleader' + (pic ? ' with-pic' : ''), text: r.leader }) : null,
-            ideo && ideo.tags ? el('span', { class: 'r-ideo-Sub' + (pic ? ' with-pic' : ''), text: '🏷️ ' + ideo.tags }) : null,
+            r.leader ? el('span', { class: 'rleader', text: r.leader }) : null,
+            ideo && ideo.tags ? el('span', { class: 'r-ideo-Sub', text: '🏷️ ' + ideo.tags }) : null,
           ]),
           ...cols.map((c) => el('td', { class: 'num', html: String(c.fmt ? c.fmt(r[c.key], r) : r[c.key] === undefined ? '–' : r[c.key]) })),
         ])
@@ -1300,19 +1402,13 @@
     const cardEls = {};
 
     active.forEach((p) => {
-      const pic = p.img || ES.leaderImg(p.leader) || ES.leaderImg(p.name);
       const ideo = ES.getIdeology(p);
       const badge = ideo ? ES.ideologyBadge(ideo) : null;
       const card = el(
         'button',
         { class: 'coal-card' + (chosen.has(p.id) ? ' on' : ''), style: { '--c': p.color } },
         [
-          pic
-            ? el('div', { style: { display: 'flex', alignItems: 'center', gap: '6px' } }, [
-                el('img', { class: 'leader-avatar-sm', src: pic, alt: p.leader || p.name, style: { '--c': p.color } }),
-                ES.partyLogo(p, { size: 'sm' }),
-              ])
-            : ES.partyLogo(p, { size: 'sm' }),
+          ES.partyLogo(p, { size: 'sm' }),
           el('div', { class: 'coal-card-info' }, [
             el('span', { class: 'coal-card-name', text: p.short || p.name }),
             badge,
@@ -1492,7 +1588,7 @@
     france: '<rect width="10" height="20" fill="#002395"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#ED2939"/>',
     eu: '<rect width="30" height="20" fill="#003399"/>' + Array.from({ length: 12 }, (_, i) => `<circle cx="${(15 + 6 * Math.cos((i * Math.PI) / 6)).toFixed(2)}" cy="${(10 + 6 * Math.sin((i * Math.PI) / 6)).toFixed(2)}" r="0.9" fill="#FFCC00"/>`).join(''),
     uk: '<rect width="30" height="20" fill="#012169"/><path d="M0,0 L30,20 M30,0 L0,20" stroke="#fff" stroke-width="4"/><path d="M0,0 L30,20 M30,0 L0,20" stroke="#C8102E" stroke-width="1.5"/><path d="M15,0 V20 M0,10 H30" stroke="#fff" stroke-width="6"/><path d="M15,0 V20 M0,10 H30" stroke="#C8102E" stroke-width="3.5"/>',
-    usa: Array.from({ length: 7 }, (_, i) => `<rect y="${(i * 20) / 6.5}" width="30" height="${20 / 13}" fill="#B22234"/>`).join('') + '<rect width="13" height="10.8" fill="#3C3B6E"/>',
+    usa: 'OFFICIAL_US_50',
     israel: '<rect width="30" height="20" fill="#fff"/><rect y="2" width="30" height="3" fill="#0038b8"/><rect y="15" width="30" height="3" fill="#0038b8"/><polygon points="15,6.2 18.2,11.8 11.8,11.8" fill="none" stroke="#0038b8" stroke-width="1.1"/><polygon points="15,13.8 18.2,8.2 11.8,8.2" fill="none" stroke="#0038b8" stroke-width="1.1"/>',
     canada: '<rect width="7.5" height="20" fill="#d80621"/><rect x="7.5" width="15" height="20" fill="#fff"/><rect x="22.5" width="7.5" height="20" fill="#d80621"/><path d="M15,4.5 L16.3,8 L19.2,7.5 L17.4,10.5 L19.5,12 L16,12.5 L16,16 L14,16 L14,12.5 L10.5,12 L12.6,10.5 L10.8,7.5 L13.7,8 Z" fill="#d80621"/>',
     italy: '<rect width="10" height="20" fill="#009246"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#ce2b37"/>',
@@ -1502,7 +1598,38 @@
     ukraine: '<rect width="30" height="10" fill="#005BBB"/><rect y="10" width="30" height="10" fill="#FFD500"/>',
     russia: '<rect width="30" height="6.6" fill="#fff"/><rect y="6.6" width="30" height="6.8" fill="#0039A6"/><rect y="13.4" width="30" height="6.6" fill="#D52B1E"/>',
   };
+  const USA_FLAG_SVG = (function () {
+    const R = 120, r = R * 0.381966;
+    const starAt = (cx, cy) => {
+      const pts = [];
+      for (let k = 0; k < 10; k++) {
+        const a = -Math.PI / 2 + (k * Math.PI) / 5;
+        const rad = k % 2 === 0 ? R : r;
+        pts.push((cx + rad * Math.cos(a)).toFixed(1) + ',' + (cy + rad * Math.sin(a)).toFixed(1));
+      }
+      return `<polygon points="${pts.join(' ')}" fill="#FFF"/>`;
+    };
+    let stars = '';
+    for (let row = 0; row < 9; row++) {
+      const cy = 210 * (row + 1);
+      const cols = row % 2 === 0 ? 6 : 5;
+      const x0 = row % 2 === 0 ? 247 : 494;
+      for (let c = 0; c < cols; c++) stars += starAt(x0 + c * 494, cy);
+    }
+    return (
+      '<rect width="7410" height="3900" fill="#B22234"/>' +
+      '<path d="M0,450H7410m0,600H0m0,600H7410m0,600H0m0,600H7410m0,600H0" stroke="#FFF" stroke-width="300"/>' +
+      '<rect width="2964" height="2100" fill="#3C3B6E"/>' +
+      stars
+    );
+  })();
+
   ES.flag = function (id, h = 18) {
+    if (id === 'usa') {
+      const span = el('span', { class: 'flag-svg' });
+      span.innerHTML = `<svg viewBox="0 0 7410 3900" height="${h}" width="${Math.round(h * 1.9)}">${USA_FLAG_SVG}</svg>`;
+      return span;
+    }
     const s = FLAGS[id];
     if (!s) return null;
     const span = el('span', { class: 'flag-svg' });
@@ -1657,7 +1784,7 @@
               el('tr', {}, [
                 el('td', {}, [
                   el('div', { style: { display: 'flex', alignItems: 'center', gap: '6px' } }, [
-                    el('span', { class: 'swatch', style: { background: item.color || '#38bdf8' } }),
+                    ES.partyLogo(item, { size: 'sm', countryId: selCid }),
                     el('b', { text: item.short || item.id }),
                   ]),
                   el('div', { class: 'small muted', text: item.name }),

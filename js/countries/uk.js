@@ -1421,7 +1421,6 @@
           const isWin = sim.winner.id === c.id;
           const votesVal = sim.votes[c.id] || 0;
           const pctVal = sim.pcts[c.id] || 0;
-          const pic = ES.leaderImg && ES.leaderImg(c.name);
 
           // Inline candidate slider row for editing percentage directly on card
           let sliderRow = null;
@@ -1483,7 +1482,7 @@
           }, [
             el('div', { class: 'uk-cand-head' }, [
               el('div', { class: 'uk-cand-info' }, [
-                pic ? el('img', { class: 'leader-avatar', src: pic, alt: c.name, style: { '--c': c.color } }) : null,
+                ES.partyLogo({ id: 'con', short: 'Con', name: 'Conservative', color: c.color }),
                 el('div', { class: 'uk-cand-names' }, [
                   el('div', { class: 'uk-cand-name', text: c.name }),
                   el('div', { class: 'uk-cand-role', text: c.office }),
@@ -1558,11 +1557,10 @@
         sortedParties.slice(0, 3).forEach((p) => {
           const seats = sim.seatsByParty[p.id] || 0;
           const isMaj = seats >= majority;
-          const pic = ES.leaderImg && ES.leaderImg(p.leader);
           topCards.appendChild(
             el('div', { class: 'cand' + (isMaj ? ' win' : ''), style: { '--c': p.color } }, [
               el('div', { class: 'cand-top' }, [
-                pic ? el('img', { class: 'leader-avatar-lg', src: pic, alt: p.leader, style: { '--c': p.color } }) : null,
+                ES.partyLogo(p, { size: 'lg' }),
                 el('div', {}, [
                   el('div', { class: 'cname', text: p.leader }),
                   el('div', { class: 'cparty', text: `${p.name} · ${fmt(sim.votePct[p.id] || p.votes, 1)}% vote` }),
@@ -1668,11 +1666,10 @@
           const v = sim.votes[c.id] || 0;
           const pct = sim.pcts[c.id] || 0;
           const isWin = idx === 0 && (v >= majority || sim.rankedCands.length === 1);
-          const pic = ES.leaderImg && ES.leaderImg(c.name);
           topCards.appendChild(
             el('div', { class: 'cand' + (isWin ? ' win' : ''), style: { '--c': c.color } }, [
               el('div', { class: 'cand-top' }, [
-                pic ? el('img', { class: 'leader-avatar-lg', src: pic, alt: c.name, style: { '--c': c.color } }) : null,
+                ES.partyLogo({ id: 'con', short: 'Con', name: 'Conservative', color: c.color }, { size: 'lg' }),
                 el('div', {}, [
                   el('div', { class: 'cname', text: c.name }),
                   el('div', { class: 'cparty', text: `${c.office} · ${c.wing.split('·')[0].trim()}` }),

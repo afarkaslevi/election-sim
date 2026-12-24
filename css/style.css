@@ -318,7 +318,7 @@ h1, h2, h3 { margin: 0; font-weight: 700; color: var(--heading); }
   box-shadow: 0 6px 22px var(--line-glow);
   transform: translateY(-2px);
 }
-.country-card-flag { flex: 0 0 auto; display: inline-flex; }
+.country-card-flag { flex: 0 0 auto; display: inline-flex; min-width: 50px; justify-content: center; }
 .country-card-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
 .country-card-name { font-size: 16px; font-weight: 700; color: var(--heading); }
 .country-card-desc {
@@ -518,39 +518,8 @@ input[type='number']:focus { border-color: var(--accent); }
 input[type='checkbox'] { accent-color: var(--accent); }
 label.check { display: inline-flex; gap: 7px; align-items: center; cursor: pointer; }
 
-/* ---------- Leader Portraits / Avatars ---------- */
-.leader-avatar {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  object-fit: cover;
-  object-position: center 18%;
-  border: 2px solid var(--c, var(--accent));
-  background: var(--bg2);
-  flex: 0 0 auto;
-  box-shadow: 0 2px 5px rgba(15, 23, 42, 0.12);
-}
-.leader-avatar-sm {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  object-fit: cover;
-  object-position: center 18%;
-  border: 1.5px solid var(--c, var(--accent));
-  background: var(--bg2);
-  flex: 0 0 auto;
-}
-.leader-avatar-lg {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  object-fit: cover;
-  object-position: center 18%;
-  border: 2.5px solid var(--c, var(--accent));
-  background: var(--bg2);
-  flex: 0 0 auto;
-  box-shadow: 0 3px 10px color-mix(in srgb, var(--c, var(--accent)) 28%, transparent);
-}
+/* Politician portraits disabled */
+.leader-avatar, .leader-avatar-sm, .leader-avatar-lg { display: none !important; }
 
 /* ---------- Sliders ---------- */
 .sliders { display: flex; flex-direction: column; gap: 8px; }
@@ -620,28 +589,50 @@ input[type='range']::-moz-range-thumb {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
-  min-width: 28px;
-  border-radius: 7px;
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  border-radius: 50%;
+  overflow: hidden;
   background: var(--p-color, #2563eb);
   color: #ffffff;
-  font-family: 'Rajdhani', -apple-system, sans-serif;
+  font-family: 'Inter', -apple-system, sans-serif;
   font-weight: 800;
-  font-size: 11px;
-  letter-spacing: 0.5px;
+  font-size: 10.5px;
+  letter-spacing: 0.2px;
   text-transform: uppercase;
-  box-shadow: 0 2px 6px color-mix(in srgb, var(--p-color, #2563eb) 35%, transparent), inset 0 0 0 1px rgba(255, 255, 255, 0.3);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--p-color, #2563eb) 28%, transparent);
   flex-shrink: 0;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
   user-select: none;
 }
 .party-logo-sm {
-  width: 22px;
-  height: 22px;
-  min-width: 22px;
-  border-radius: 5.5px;
-  font-size: 9.5px;
+  width: 26px;
+  height: 26px;
+  min-width: 26px;
+  font-size: 8.5px;
+}
+.party-logo-lg {
+  width: 46px;
+  height: 46px;
+  min-width: 46px;
+  font-size: 13px;
+}
+.party-logo.has-img {
+  background: #ffffff;
+  border: 2px solid var(--p-color, #2563eb);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
+}
+.party-logo-sm.has-img { border-width: 1.75px; }
+.party-logo-lg.has-img {
+  border-width: 2.5px;
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--p-color, #2563eb) 26%, transparent);
+}
+.party-logo.has-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 50%;
+  display: block;
 }
 .swatch {
   display: inline-block;
@@ -718,8 +709,7 @@ table.results td:first-child { display: flex; align-items: center; gap: 8px; fle
 table.results th:not(:first-child), table.results td.num { text-align: right; font-variant-numeric: tabular-nums; }
 table.results tr.dim td { opacity: 0.48; }
 .rname { font-weight: 700; color: var(--heading); }
-.rleader { color: var(--muted); font-size: 11px; width: 100%; padding-left: 20px; margin-top: -3px; }
-.rleader.with-pic { padding-left: 52px; }
+.rleader { color: var(--muted); font-size: 11px; width: 100%; padding-left: 34px; margin-top: -3px; }
 
 /* ---------- Coalition Studio ---------- */
 .coalition {
@@ -1062,7 +1052,7 @@ table.results tr.dim td { opacity: 0.48; }
 }
 table.results .r-ideo-Sub {
   width: 100%;
-  padding-left: 20px;
+  padding-left: 34px;
   margin-top: -2px;
   font-size: 10.5px;
   color: var(--muted);
@@ -1070,9 +1060,6 @@ table.results .r-ideo-Sub {
   align-items: center;
   gap: 6px;
   flex-wrap: wrap;
-}
-table.results .r-ideo-Sub.with-pic {
-  padding-left: 52px;
 }
 
 /* Interactive 1-10 Left-Right Political Spectrum Compass */
