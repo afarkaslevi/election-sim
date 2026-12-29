@@ -143,14 +143,14 @@
       PARTIES.forEach((p) => (provSeats[pr.id][p.id] = 0));
     });
 
-    RIDINGS.forEach((r) => {
+    RIDINGS.forEach((r, rIdx) => {
       const pShares = state.provPct[r.provId];
       const local = {};
       PARTIES.forEach((p) => {
         if (p.qcOnly && r.provId !== 'CA-QC') return;
         local[p.id] = (pShares[p.id] || 0) * r.mult[p.id];
       });
-      const winId = argmax(local);
+      const winId = ES.blocs ? ES.blocs.argmax(local, rIdx, 'canada') : argmax(local);
       seats[winId] = (seats[winId] || 0) + 1;
       provSeats[r.provId][winId] = (provSeats[r.provId][winId] || 0) + 1;
     });

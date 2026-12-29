@@ -150,7 +150,8 @@
         VOIVODESHIPS.forEach((v) => {
           const localVotes = {};
           SEJM_PARLIAMENT.forEach((p) => {
-            if ((norm[p.id] || 0) >= p.threshold) {
+            const ok = ES.blocs ? ES.blocs.qualifies(p.id, norm, p.threshold, [p.threshold, 8.0], 'poland') : (norm[p.id] || 0) >= p.threshold;
+            if (ok) {
               const mult = (p.id === 'KO' || p.id === 'LEWICA') ? v.leanKO : p.id === 'PIS' ? v.leanPiS : 1.0;
               localVotes[p.id] = (norm[p.id] || 0) * mult;
             }

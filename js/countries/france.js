@@ -300,6 +300,10 @@
         r1[nom] = sumFr * 0.98;
       }
 
+      if (ES.blocs) {
+        const bp = ES.blocs.poolVotes(r1, 'france');
+        if (bp.activeBlocs.length) Object.assign(r1, bp.votes);
+      }
       const localShares = normalize(r1, 100);
       const localTurnout = Math.max(38, Math.min(88, turnout * c.turnoutMod));
       const qualPctExpressed = (12.5 / localTurnout) * 100;
@@ -684,7 +688,8 @@
     function computePresResults() {
       const rawActive = {};
       activeCands.forEach((c) => (rawActive[c.id] = Math.max(0, +state.pres.votes[c.id] || 0)));
-      const normR1 = normalize(rawActive, 100);
+      const pooledActive = ES.blocs ? ES.blocs.poolVotes(rawActive, 'france').votes : rawActive;
+      const normR1 = normalize(pooledActive, 100);
       const ranked = Object.entries(normR1)
         .map(([id, pct]) => {
           const meta = PRES_CANDIDATES.find((x) => x.id === id);

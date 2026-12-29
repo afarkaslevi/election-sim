@@ -456,10 +456,9 @@
     }
     return res;
   }
-  methods.dhondt = (votes, seats) => highestAverages(votes, seats, (n) => n + 1);
-  methods.sainteLague = (votes, seats) => highestAverages(votes, seats, (n) => 2 * n + 1);
-  methods.hare = (votes, seats) => methods.largestRemainder(votes, seats, 'hare');
-  methods.largestRemainder = function (votes, seats, quota = 'hare') {
+  methods.rawDhondt = (votes, seats) => highestAverages(votes, seats, (n) => n + 1);
+  methods.rawSainteLague = (votes, seats) => highestAverages(votes, seats, (n) => 2 * n + 1);
+  methods.rawLargestRemainder = function (votes, seats, quota = 'hare') {
     const total = util.sum(votes);
     const res = {};
     if (total <= 0 || seats <= 0) return res;
@@ -481,6 +480,17 @@
     }
     return res;
   };
+  function withBlocs(fn, votes, seats, extra) {
+    if (!ES.blocs) return fn(votes, seats, extra);
+    const { votes: pooled, activeBlocs } = ES.blocs.poolVotes(votes);
+    if (!activeBlocs.length) return fn(votes, seats, extra);
+    const rawAlloc = fn(pooled, seats, extra);
+    return ES.blocs.splitSeats(rawAlloc, votes);
+  }
+  methods.dhondt = (votes, seats) => withBlocs(methods.rawDhondt, votes, seats);
+  methods.sainteLague = (votes, seats) => withBlocs(methods.rawSainteLague, votes, seats);
+  methods.largestRemainder = (votes, seats, quota = 'hare') => withBlocs(methods.rawLargestRemainder, votes, seats, quota);
+  methods.hare = (votes, seats) => methods.largestRemainder(votes, seats, 'hare');
   methods.applyThreshold = function (votes, threshold) {
     const total = util.sum(votes);
     const out = {};
@@ -972,7 +982,7 @@
       const d = (1 - r0) / rows;
       const capObj = {};
       caps.forEach((c, i) => (capObj[i] = c));
-      const perRow = methods.largestRemainder(capObj, total, 'hare');
+      const perRow = methods.rawLargestRemainder(capObj, total, 'hare');
       const seats = [];
       for (let i = 0; i < rows; i++) {
         const n = perRow[i] || 0;
@@ -1048,6 +1058,7 @@
       );
       container.appendChild(spec.el);
     }
+    if (ES.workspace) ES.workspace.onHemicycleRendered(container, parties, opts);
     return svg;
   };
 
@@ -1083,7 +1094,9 @@
       title ? el('header', { class: 'card-head' }, [el('h3', { text: title }), headerRight]) : null,
       body,
     ]);
-    return { card, body };
+    const out = { card, body };
+    if (ES.workspace) ES.workspace.onCardCreated(out, title);
+    return out;
   };
 
   ui.segmented = function (options, value, onChange) {
@@ -1152,6 +1165,7 @@
       });
       totalEl.appendChild(nb);
       updateSpectrum();
+      if (ES.blocs && root.isConnected) ES.blocs.renderCard(ES.activeCountryId);
     }
 
     parties.forEach((p) => {
@@ -1217,6 +1231,7 @@
       });
       updateTotal();
     }
+    if (ES.workspace) ES.workspace.onSlidersCreated(parties, values, opts, root);
     return {
       el: root,
       refresh,
@@ -1226,31 +1241,12 @@
 
   /** Results table – automatically displays leader portrait + Political Spectrum badge & Ideology tags */
   ui.resultsTable = function (rows, opts = {}) {
-    const cols = opts.columns || [
-      { key: 'votes', label: 'Votes', fmt: (v) => (v === undefined ? '–' : util.fmt(v) + '%') },
-      { key: 'seats', label: 'Seats' },
-    ];
-    const t = el('table', { class: 'results' });
-    t.appendChild(el('thead', {}, el('tr', {}, [el('th', { text: opts.nameLabel || 'Party' }), ...cols.map((c) => el('th', { text: c.label }))])));
-    const tb = el('tbody');
-    rows.forEach((r) => {
-      const ideo = ES.getIdeology(r);
-      const badge = ideo ? ES.ideologyBadge(ideo) : null;
-      tb.appendChild(
-        el('tr', { class: r.dim ? 'dim' : '' }, [
-          el('td', {}, [
-            ES.partyLogo(r, { size: 'sm' }),
-            el('span', { class: 'rname', text: r.name }),
-            badge,
-            r.leader ? el('span', { class: 'rleader', text: r.leader }) : null,
-            ideo && ideo.tags ? el('span', { class: 'r-ideo-Sub', text: '🏷️ ' + ideo.tags }) : null,
-          ]),
-          ...cols.map((c) => el('td', { class: 'num', html: String(c.fmt ? c.fmt(r[c.key], r) : r[c.key] === undefined ? '–' : r[c.key]) })),
-        ])
-      );
-    });
-    t.appendChild(tb);
-    return t;
+    if (ES.renderStructuredResults) {
+      const dom = ES.renderStructuredResults(rows, opts);
+      if (ES.workspace) ES.workspace.onResultsTableCreated(rows, opts, dom);
+      return dom;
+    }
+    return el('div');
   };
 
   /** Horizontal stacked seat bar with majority line. */
@@ -1388,6 +1384,19 @@
         })
       );
     }
+    if (ES.blocs) {
+      const actIds = new Set(active.map((p) => p.id));
+      ES.blocs.getActive(ES.activeCountryId, actIds).forEach((b) => {
+        presets.appendChild(
+          el('button', {
+            class: 'btn btn-xs',
+            text: '🔗 ' + b.name,
+            title: 'Form governing coalition from this Electoral Bloc',
+            onclick: () => applySet(b.present),
+          })
+        );
+      });
+    }
     presets.appendChild(
       el('button', {
         class: 'btn btn-xs',
@@ -1497,8 +1506,13 @@
               : `<span class="no">Minority (${majority - s} seats short of ${majority})</span>`
           }
         </div>
-        <div class="small muted">${leadText}</div>
+        <div class="row" style="gap:10px">
+          <span class="small muted">${leadText}</span>
+          ${s > 0 ? '<button type="button" class="btn btn-xs btn-primary js-go-cabinet">💼 Build Cabinet →</button>' : ''}
+        </div>
       `;
+      const goCabBtn = status.querySelector('.js-go-cabinet');
+      if (goCabBtn) goCabBtn.addEventListener('click', () => ES.workspace && ES.workspace.setTab('cabinet'));
 
       // Calculate Coalition Ideological Position & Cohesion
       const scored = selParties
@@ -1541,10 +1555,20 @@
           svg.querySelectorAll('circle.coal-on').forEach((c) => c.classList.remove('coal-on'));
         }
       });
+      if (ES.workspace) {
+        ES.workspace.onCoalitionUpdated({
+          parties: active,
+          selectedParties: selParties,
+          chosenSet: chosen,
+          total,
+          majority,
+        });
+      }
     }
 
+    upd(false);
     setTimeout(() => upd(false), 0);
-    return wrap;
+    return ES.workspace ? ES.workspace.mountCoalitionStudio(wrap, opts) : wrap;
   };
 
   /** Modal dialog. */
@@ -2018,41 +2042,33 @@
       setTopbar(m);
       document.title = (m.name || m.id) + ' – ' + BASE_TITLE;
       app.innerHTML = '';
+      const headActions = el('div', { class: 'country-head-actions' });
+      if (ES.workspace) headActions.appendChild(ES.workspace.buildDropdown());
+      headActions.appendChild(
+        el('button', {
+          class: 'btn',
+          type: 'button',
+          text: '🧭 Ideologies',
+          title: 'Inspect or customize party ideologies and 1–10 spectrum positions',
+          onclick: () => {
+            ES.openIdeologyModal(m.id, () => open(m.id));
+          },
+        })
+      );
       const head = el('div', { class: 'country-head' }, [
         el('div', { class: 'country-head-left' }, [
           ES.flag(m.id, 32) || el('span', { class: 'flag', text: m.flag || '' }),
           el('div', {}, [el('h2', { text: m.title || m.name }), m.subtitle ? el('div', { class: 'muted', text: m.subtitle }) : null]),
         ]),
-        el('div', { class: 'row', style: { gap: '8px' } }, [
-          el('button', {
-            class: 'btn',
-            text: '🧭 Party Ideologies & Spectrum',
-            onclick: () => {
-              ES.openIdeologyModal(m.id, () => open(m.id));
-            },
-          }),
-          m.id !== 'usa'
-            ? el('button', {
-                class: 'btn btn-gold',
-                text: '🤝 Build Governing Coalition',
-                onclick: () => {
-                  const studio = document.querySelector('.coalition');
-                  if (studio) {
-                    sfx.click(660);
-                    studio.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    studio.style.boxShadow = '0 0 0 3px var(--gold), 0 0 28px rgba(245,184,46,0.6)';
-                    setTimeout(() => (studio.style.boxShadow = ''), 1600);
-                  }
-                },
-              })
-            : null,
-        ]),
+        headActions,
       ]);
       app.appendChild(head);
-      const body = el('div', { class: 'country-body' });
-      app.appendChild(body);
+      const stage = ES.workspace ? ES.workspace.mountCountry(app, m) : null;
+      const body = stage ? stage.moduleRoot : el('div', { class: 'country-body' });
+      if (!stage) app.appendChild(body);
       try {
         m.render(body);
+        if (stage) stage.afterRender();
       } catch (err) {
         console.error(err);
         body.appendChild(ui.note('Error rendering this simulator: ' + err.message, 'warn'));

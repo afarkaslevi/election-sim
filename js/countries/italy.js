@@ -186,7 +186,7 @@
         scores[p.id] = local[p.id] || 0;
       });
 
-      const winKey = argmax(scores);
+      const winKey = ES.blocs ? ES.blocs.argmax(scores, Math.round(c.slotRoll * 1000), 'italy') : argmax(scores);
       let winParty = winKey;
       if (winKey === 'CDX') winParty = pickPartner(cdxMembers, c.slotRoll);
       else if (winKey === 'CSX') winParty = pickPartner(csxMembers, c.slotRoll);
@@ -199,7 +199,8 @@
     // 2. 245 Proportional Seats (Plurinominali) – Hare Largest Remainder (3% national threshold; SVP exempt)
     const prQual = {};
     PARTIES.forEach((p) => {
-      if ((nat[p.id] || 0) >= 3.0 || (p.minority && (nat[p.id] || 0) >= 0.5)) {
+      const ok = ES.blocs ? ES.blocs.qualifies(p.id, nat, 3.0, null, 'italy') : (nat[p.id] || 0) >= 3.0;
+      if (ok || (p.minority && (nat[p.id] || 0) >= 0.5)) {
         prQual[p.id] = nat[p.id];
       }
     });

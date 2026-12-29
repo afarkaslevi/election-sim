@@ -115,7 +115,8 @@
     PARTIES.forEach((p) => {
       if (p.id === 'SSW') return;
       const pct = nat[p.id] || 0;
-      if (pct >= 5.0 || state.direct3[p.id]) {
+      const ok = ES.blocs ? ES.blocs.qualifies(p.id, nat, 5.0, null, 'germany') : pct >= 5.0;
+      if (ok || state.direct3[p.id]) {
         qualifyingVotes[p.id] = pct;
       }
     });

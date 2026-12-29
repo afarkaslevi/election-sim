@@ -465,7 +465,7 @@
     const smcSeats = {};
     parties.forEach((p) => (smcSeats[p.id] = 0));
 
-    const constResults = data.constituencies.map((c) => {
+    const constResults = data.constituencies.map((c, cIdx) => {
       let pcts;
       let isOverride = false;
       if (state.customPcts[c.id]) {
@@ -484,7 +484,7 @@
         pcts = sum(swung) > 0 ? normalize(swung, 100) : clone(c.basePcts);
       }
 
-      let winner = argmax(pcts);
+      let winner = ES.blocs ? ES.blocs.argmax(pcts, cIdx, 'hungary') : argmax(pcts);
       if (state.winnerOverrides[c.id] && pMap[state.winnerOverrides[c.id]]) {
         const forced = state.winnerOverrides[c.id];
         isOverride = true;
@@ -525,10 +525,13 @@
 
     const totalNatPartyPct = sum(natPct) || 100;
     const eligible = {};
+    const scaledNat = {};
+    parties.forEach((p) => (scaledNat[p.id] = (natPct[p.id] / Math.max(100, totalNatPartyPct)) * 100));
     parties.forEach((p) => {
-      const share = (natPct[p.id] / Math.max(100, totalNatPartyPct)) * 100;
       const req = state.enforceThresholds ? p.threshold : 0;
-      eligible[p.id] = share >= req && natPct[p.id] > 0;
+      eligible[p.id] = ES.blocs
+        ? ES.blocs.qualifies(p.id, scaledNat, req, state.enforceThresholds ? [req, 10, 15] : [0], 'hungary')
+        : scaledNat[p.id] >= req && natPct[p.id] > 0;
     });
 
     const votersPerSMC = 52000;

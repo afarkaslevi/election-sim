@@ -346,45 +346,48 @@ body.is-home footer { display: none; }
   .home-grid { grid-template-columns: 1fr; }
 }
 
-main { max-width: 1560px; margin: 0 auto; padding: 20px; }
+main { max-width: 1440px; margin: 0 auto; padding: 26px 28px 52px; }
+@media (max-width: 680px) { main { padding: 16px 14px 40px; } }
 
 .country-head {
+  position: relative;
+  z-index: 45;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
-  margin-bottom: 18px;
-  padding: 14px 20px;
+  gap: 18px;
+  margin-bottom: 22px;
+  padding: 18px 24px;
   background: var(--card);
   border: 1px solid var(--line);
-  border-left: 4px solid var(--accent);
-  border-radius: var(--radius);
+  border-radius: 16px;
   box-shadow: var(--shadow-card);
   flex-wrap: wrap;
 }
-.country-head-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.country-head-left { display: flex; align-items: center; gap: 16px; min-width: 0; flex: 1 1 320px; }
+.country-head-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .country-head h2 {
   font-family: 'Inter', sans-serif;
-  font-size: 21px;
+  font-size: 22px;
   font-weight: 800;
-  letter-spacing: -0.2px;
+  letter-spacing: -0.3px;
   color: var(--heading);
 }
-.country-head .muted { font-size: 12.5px; margin-top: 2px; }
+.country-head .muted { font-size: 13px; margin-top: 3px; line-height: 1.4; }
 
-/* ---------- Layout & Clean Cards ---------- */
-.layout { display: grid; grid-template-columns: minmax(360px, 460px) 1fr; gap: 18px; align-items: start; }
-.col { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
-@media (max-width: 1020px) { .layout { grid-template-columns: 1fr; } }
-.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-@media (max-width: 800px) { .grid2 { grid-template-columns: 1fr; } }
+/* ---------- Layout & Spacious Clean Cards ---------- */
+.layout { display: grid; grid-template-columns: minmax(440px, 520px) 1fr; gap: 24px; align-items: start; }
+.col { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+@media (max-width: 1080px) { .layout { grid-template-columns: 1fr; } }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+@media (max-width: 860px) { .grid2 { grid-template-columns: 1fr; } }
 
 .card {
   position: relative;
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-radius: 16px;
   overflow: hidden;
   box-shadow: var(--shadow-card);
 }
@@ -392,8 +395,8 @@ main { max-width: 1560px; margin: 0 auto; padding: 20px; }
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 12px 18px;
+  gap: 12px;
+  padding: 15px 22px;
   border-bottom: 1px solid var(--line);
   background: var(--card-head-bg);
   flex-wrap: wrap;
@@ -403,10 +406,10 @@ main { max-width: 1560px; margin: 0 auto; padding: 20px; }
   font-size: 12.5px;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.6px;
+  letter-spacing: 0.65px;
   color: var(--muted);
 }
-.card-body { padding: 16px 18px; }
+.card-body { padding: 20px 22px; }
 
 /* ---------- Controls & Buttons ---------- */
 .btn {
@@ -1254,4 +1257,615 @@ footer {
   color: var(--muted);
   font-size: 12px;
   text-align: center;
+}
+
+/* =========================================================================
+   5-View Dropdown Option Tab, Spacious Workspace, Structured Results,
+   Electoral Coalitions (Joint Blocs) & Cabinet Builder
+   ========================================================================= */
+
+.es-portal-hidden { display: none !important; }
+
+/* ---------- Custom Dropdown Option Tab ---------- */
+.view-dropdown { position: relative; }
+.view-dd-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 16px;
+  border-radius: 12px;
+  border: 1.5px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, var(--card));
+  color: var(--heading);
+  font: 600 13.5px 'Inter', sans-serif;
+  cursor: pointer;
+  box-shadow: 0 2px 10px rgba(37, 99, 235, 0.12);
+  transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+.view-dd-btn:hover {
+  background: color-mix(in srgb, var(--accent) 13%, var(--card));
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.18);
+}
+.view-dd-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.view-dd-kicker {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--accent);
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+.view-dd-icon { font-size: 15px; line-height: 1; }
+.view-dd-label { font-weight: 700; color: var(--heading); }
+.view-dd-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+.view-dd-badge[hidden] { display: none; }
+.view-dd-chevron {
+  font-size: 13px;
+  color: var(--muted);
+  margin-left: 2px;
+  transition: transform 0.16s ease;
+}
+.view-dropdown.open .view-dd-chevron { transform: rotate(180deg); }
+
+.view-dd-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  width: min(370px, calc(100vw - 32px));
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  padding: 7px;
+  box-shadow: 0 18px 48px rgba(15, 23, 42, 0.18), 0 2px 8px rgba(15, 23, 42, 0.06);
+  z-index: 120;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+[data-theme="dark"] .view-dd-menu {
+  box-shadow: 0 20px 52px rgba(0, 0, 0, 0.65);
+}
+.view-dd-menu[hidden] { display: none; }
+.view-dd-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  padding: 11px 13px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--text);
+  font-family: 'Inter', sans-serif;
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s;
+}
+.view-dd-option:hover { background: var(--row-hover); }
+.view-dd-option.active {
+  background: color-mix(in srgb, var(--accent) 10%, var(--card));
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--line));
+}
+.view-dd-opt-icon { font-size: 18px; line-height: 1.25; flex: 0 0 auto; margin-top: 1px; }
+.view-dd-opt-text { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; }
+.view-dd-opt-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--heading);
+}
+.view-dd-opt-badge {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 1.5px 7px;
+  border-radius: 999px;
+  background: var(--bg2);
+  color: var(--muted);
+}
+.view-dd-opt-desc { font-size: 12px; color: var(--muted); line-height: 1.35; }
+.view-dd-opt-check { font-weight: 800; color: var(--accent); font-size: 14px; align-self: center; min-width: 14px; }
+
+/* ---------- Workspace Tab Routing & Spacious Layouts ---------- */
+.es-workspace { display: flex; flex-direction: column; gap: 22px; }
+.sim-preview-banner,
+.coalition-stage,
+.cabinet-stage,
+.extra-results-stage { display: none; }
+
+[data-es-role="coalition-shell"] { display: none !important; }
+
+/* 1) Parliamentary seats view */
+.es-workspace[data-active-tab="seats"] [data-es-role="sim-left"],
+.es-workspace[data-active-tab="seats"] [data-es-role="sim-right"],
+.es-workspace[data-active-tab="seats"] [data-es-role="results"] { display: none !important; }
+
+.es-workspace[data-active-tab="seats"] .country-body .layout {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  max-width: 1120px;
+  margin: 0 auto;
+}
+.es-workspace[data-active-tab="seats"] .country-body .col,
+.es-workspace[data-active-tab="seats"] .country-body .col > .grid2 { display: contents; }
+.es-workspace[data-active-tab="seats"] [data-es-role="context"] { order: 1; width: 100%; }
+.es-workspace[data-active-tab="seats"] [data-es-role="seats"] { order: 2; width: 100%; }
+.es-workspace[data-active-tab="seats"] .hemicycle { max-height: 450px; max-width: 840px; margin: 8px auto; }
+.es-workspace[data-active-tab="seats"] .cands { gap: 16px; margin-bottom: 10px; }
+.es-workspace[data-active-tab="seats"] .cand { padding: 16px 18px; }
+
+/* 2) Election sim view */
+.es-workspace[data-active-tab="sim"] .sim-preview-banner { display: flex; }
+.es-workspace[data-active-tab="sim"] [data-es-role="seats"],
+.es-workspace[data-active-tab="sim"] [data-es-role="results"] { display: none !important; }
+.es-workspace[data-active-tab="sim"] .country-body .col > .grid2:not(:has([data-es-role="sim-right"])) { display: none; }
+.es-workspace[data-active-tab="sim"] .country-body .layout:not(:has([data-es-role="sim-right"])) {
+  grid-template-columns: 1fr;
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+/* 3) Results view (full width, never squeezed into a half-column!) */
+.es-workspace[data-active-tab="results"] .extra-results-stage:not([hidden]) { display: block; }
+.es-workspace[data-active-tab="results"] [data-es-role="context"],
+.es-workspace[data-active-tab="results"] [data-es-role="seats"],
+.es-workspace[data-active-tab="results"] [data-es-role="sim-left"],
+.es-workspace[data-active-tab="results"] [data-es-role="sim-right"] { display: none !important; }
+
+.es-workspace[data-active-tab="results"] .country-body .layout {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  max-width: 1360px;
+  margin: 0 auto;
+}
+.es-workspace[data-active-tab="results"] .country-body .col,
+.es-workspace[data-active-tab="results"] .country-body .col > .grid2 { display: contents; }
+.es-workspace[data-active-tab="results"] [data-es-role="results"] { width: 100%; }
+
+/* 4) Coalition building view */
+.es-workspace[data-active-tab="coalition"] .country-body { display: none; }
+.es-workspace[data-active-tab="coalition"] .coalition-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  max-width: 1180px;
+  width: 100%;
+  margin: 0 auto;
+}
+.coal-hemi-box .hemicycle { max-height: 360px; max-width: 720px; margin: 0 auto; }
+
+/* 5) Cabinet building view */
+.es-workspace[data-active-tab="cabinet"] .country-body { display: none; }
+.es-workspace[data-active-tab="cabinet"] .cabinet-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  max-width: 1320px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* ---------- Spacious Sliders & Coalition Cards Upgrades ---------- */
+.sliders { gap: 10px; }
+.slider-row {
+  grid-template-columns: minmax(210px, 270px) 1fr auto;
+  gap: 14px;
+  padding: 10px 13px;
+  border-radius: 12px;
+}
+@media (max-width: 560px) {
+  .slider-row { grid-template-columns: 1fr auto; }
+  .slider-row input[type="range"] { grid-column: 1 / -1; order: 3; }
+}
+.coalition { padding: 20px 22px; gap: 16px; border-radius: 16px; background: var(--card); }
+.coalition-list {
+  grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+  gap: 12px;
+}
+.coal-card { padding: 12px 14px; gap: 11px; border-radius: 12px; }
+
+/* ---------- Live Seat Preview Banner in Election Sim ---------- */
+.sim-preview-banner {
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 22px;
+}
+.sim-preview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.sim-preview-title {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--heading);
+}
+.sim-preview-bar {
+  position: relative;
+  display: flex;
+  height: 14px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--bg2);
+  border: 1px solid var(--line);
+}
+.sim-preview-seg { height: 100%; transition: width 0.22s ease; }
+.sim-preview-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.sim-preview-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 10px 4px 5px;
+  border-radius: 999px;
+  background: var(--row-bg);
+  border: 1px solid var(--row-border);
+  font-size: 12.5px;
+}
+.sim-preview-seats { font-weight: 800; font-variant-numeric: tabular-nums; }
+
+/* ---------- Structured Results Model (Zero Clipping) ---------- */
+.results-model { display: flex; flex-direction: column; gap: 18px; width: 100%; }
+.results-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 14px;
+}
+.results-kpi {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--card2);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.results-kpi-lbl {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--muted);
+}
+.results-kpi-main {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--heading);
+}
+.results-kpi-val {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--heading);
+  font-variant-numeric: tabular-nums;
+}
+.results-kpi-sub { font-size: 12px; line-height: 1.35; }
+
+.results-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+}
+table.results-structured {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+table.results-structured th {
+  padding: 13px 16px;
+  background: var(--card-head-bg);
+  border-bottom: 1px solid var(--line);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.55px;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+}
+table.results-structured th.col-party,
+table.results-structured th.col-ideo { text-align: left; }
+table.results-structured td {
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--line-soft);
+  vertical-align: middle;
+}
+table.results-structured tbody tr:last-child td { border-bottom: none; }
+table.results-structured td:first-child { display: table-cell; }
+table.results-structured td.num {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.res-party-media {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 190px;
+}
+.res-party-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.res-party-title-line { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.rleader-clean { font-size: 12px; color: var(--muted); line-height: 1.3; }
+.res-bloc-tag {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 1.5px 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 12%, var(--card));
+  color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+}
+td.col-ideo { min-width: 180px; max-width: 270px; }
+.res-ideo-tags {
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-top: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 250px;
+}
+.res-num-val { font-size: 13.5px; }
+.res-micro-bar {
+  width: 78px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--bg2);
+  overflow: hidden;
+  margin: 5px 0 0 auto;
+}
+.res-micro-bar > div { height: 100%; border-radius: 999px; transition: width 0.22s ease; }
+
+/* ---------- Electoral Coalitions & Joint Blocs Card ---------- */
+.bloc-presets { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+.bloc-active-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+.bloc-item {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--card2);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.bloc-item.off { opacity: 0.55; }
+.bloc-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.bloc-item-title { font-weight: 700; font-size: 13.5px; color: var(--heading); }
+.bloc-pct-pill {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 12%, var(--card));
+  color: var(--accent);
+}
+.bloc-members-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.bloc-member-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px 3px 4px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  font-size: 12px;
+  font-weight: 600;
+}
+.bloc-disc-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 10px;
+  align-items: center;
+}
+.bloc-disc-val { font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; min-width: 36px; text-align: right; }
+.bloc-custom-details {
+  border: 1px dashed var(--line);
+  border-radius: 11px;
+  padding: 9px 12px;
+  background: var(--row-bg);
+}
+.bloc-custom-summary {
+  cursor: pointer;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--heading);
+  user-select: none;
+}
+.bloc-custom-inner { margin-top: 10px; }
+.bloc-party-picker { display: flex; flex-wrap: wrap; gap: 7px; }
+.bloc-pick-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px 5px 6px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line);
+  background: var(--card);
+  color: var(--text);
+  font: 600 12px 'Inter', sans-serif;
+  cursor: pointer;
+  transition: border-color 0.14s, background 0.14s;
+}
+.bloc-pick-chip:hover { border-color: var(--c, var(--accent)); }
+.bloc-pick-chip.on {
+  border-color: var(--c, var(--accent));
+  background: color-mix(in srgb, var(--c, var(--accent)) 16%, var(--card));
+}
+
+/* ---------- Cabinet Builder ---------- */
+.cabinet-empty-notice {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 20px;
+  border-radius: 12px;
+  background: var(--card2);
+  border: 1px dashed var(--line);
+  flex-wrap: wrap;
+}
+.cabinet-status-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.cabinet-partner-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.cabinet-partner-card {
+  padding: 13px 15px;
+  border-radius: 12px;
+  background: var(--card2);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cabinet-partner-top { display: flex; align-items: center; gap: 10px; }
+.cabinet-partner-count { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.cabinet-mini-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--bg2);
+  overflow: hidden;
+}
+.cabinet-mini-bar > div { height: 100%; border-radius: 999px; transition: width 0.2s ease; }
+.cabinet-partner-foot { display: flex; justify-content: space-between; gap: 8px; }
+
+.cabinet-add-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.cabinet-ministries-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(335px, 1fr));
+  gap: 16px;
+}
+@media (max-width: 480px) {
+  .cabinet-ministries-grid { grid-template-columns: 1fr; }
+}
+.cabinet-card {
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: 15px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: var(--shadow-card);
+  transition: border-color 0.15s;
+}
+.cabinet-card.is-head {
+  border-color: color-mix(in srgb, var(--c, var(--accent)) 60%, var(--line));
+  background: color-mix(in srgb, var(--c, var(--accent)) 5%, var(--card));
+}
+.cabinet-card-top { display: flex; align-items: flex-start; gap: 12px; }
+.cabinet-card-title-wrap { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.cabinet-tier-row { display: flex; align-items: center; gap: 8px; }
+.cabinet-tier-badge {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--bg2);
+  color: var(--muted);
+}
+.cabinet-tier-badge.tier-head {
+  background: var(--gold-bg);
+  color: var(--gold);
+}
+.cabinet-tier-badge.tier-senior {
+  background: color-mix(in srgb, var(--accent) 13%, transparent);
+  color: var(--accent);
+}
+.cabinet-assigned-name { font-size: 11.5px; font-weight: 700; }
+.cabinet-title-input {
+  width: 100%;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  padding: 3px 6px;
+  margin-left: -6px;
+  font: 700 14.5px 'Inter', sans-serif;
+  color: var(--heading);
+  transition: border-color 0.14s, background 0.14s;
+}
+.cabinet-title-input:hover { border-color: var(--line); background: var(--input-bg); }
+.cabinet-title-input:focus { outline: none; border-color: var(--accent); background: var(--input-bg); }
+.cabinet-minister-input {
+  width: 100%;
+  background: var(--input-bg);
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  padding: 7px 10px;
+  font: 500 12.5px 'Inter', sans-serif;
+  color: var(--text);
+}
+.cabinet-minister-input:focus { outline: none; border-color: var(--accent); }
+.cabinet-party-pills { display: flex; flex-wrap: wrap; gap: 7px; }
+.cabinet-party-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 5px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line);
+  background: var(--row-bg);
+  color: var(--text);
+  font: 600 12px 'Inter', sans-serif;
+  cursor: pointer;
+  transition: border-color 0.14s, background 0.14s;
+}
+.cabinet-party-pill:hover { border-color: var(--c, var(--accent)); }
+.cabinet-party-pill.on {
+  border-color: var(--c, var(--accent));
+  background: color-mix(in srgb, var(--c, var(--accent)) 18%, var(--card));
+  font-weight: 700;
+}
+
+.coal-card-info .ideo-badge { align-self: flex-start; }
+.sim-preview-seats {
+  padding: 1.5px 7px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  line-height: 1.35;
 }

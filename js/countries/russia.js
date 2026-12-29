@@ -125,7 +125,8 @@
       if (state.mode === 'duma2003') {
         const prQual = {};
         DUMA_2003.forEach((p) => {
-          if (p.id !== 'IND' && (norm[p.id] || 0) >= 5.0) prQual[p.id] = norm[p.id];
+          const ok = ES.blocs ? ES.blocs.qualifies(p.id, norm, 5.0, null, 'russia') : (norm[p.id] || 0) >= 5.0;
+          if (p.id !== 'IND' && ok) prQual[p.id] = norm[p.id];
         });
         const prSeats = ES.methods.largestRemainder(prQual, 225, 'hare');
         const hcParties = DUMA_2003.map((p) => ({

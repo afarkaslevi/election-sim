@@ -123,7 +123,8 @@
       if (state.mode === 'rada2019') {
         const prQual = {};
         RADA_PARTIES.forEach((p) => {
-          if (p.id !== 'IND' && (norm[p.id] || 0) >= 5.0) prQual[p.id] = norm[p.id];
+          const ok = ES.blocs ? ES.blocs.qualifies(p.id, norm, 5.0, null, 'ukraine') : (norm[p.id] || 0) >= 5.0;
+          if (p.id !== 'IND' && ok) prQual[p.id] = norm[p.id];
         });
         const prSeats = ES.methods.largestRemainder(prQual, 225, 'hare');
         const hcParties = RADA_PARTIES.map((p) => {

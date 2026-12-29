@@ -217,7 +217,8 @@
         const provVotes = {};
         PARTIES.forEach((p) => {
           const v = pcts[p.id] || 0;
-          if (v >= THRESHOLD || provMag === 1) {
+          const ok = ES.blocs ? ES.blocs.qualifies(p.id, pcts, THRESHOLD, null, 'spain') : v >= THRESHOLD;
+          if (ok || provMag === 1) {
             // Slight deterministic provincial tilt inside multi-province communities
             const mod = c.provinces.length > 1 ? 1 + ((pIdx % 2 === 0 ? 1 : -1) * (p.bloc === 'right' ? -0.04 : 0.04)) : 1;
             provVotes[p.id] = v * mod;

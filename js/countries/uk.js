@@ -631,9 +631,11 @@
         }
       }
 
-      // Rank local candidates
+      // Rank local candidates (accounting for any Electoral Coalitions / Stand-down Pacts)
       const rankedLocal = Object.entries(shares).sort((a, b) => b[1] - a[1]);
-      let winner = rankedLocal[0] ? rankedLocal[0][0] : baselineWinner;
+      let winner = ES.blocs
+        ? ES.blocs.argmax(shares, ES.util.hash(gss), 'uk') || (rankedLocal[0] ? rankedLocal[0][0] : baselineWinner)
+        : rankedLocal[0] ? rankedLocal[0][0] : baselineWinner;
       const runnerUp = rankedLocal[1] ? rankedLocal[1][0] : 'con';
       const margin = rankedLocal[0] && rankedLocal[1] ? rankedLocal[0][1] - rankedLocal[1][1] : 0;
 

@@ -158,7 +158,8 @@
     // Filter parties clearing 3.25% threshold
     const qualified = {};
     PARTIES.forEach((p) => {
-      if ((nat[p.id] || 0) >= THRESHOLD) {
+      const ok = ES.blocs ? ES.blocs.qualifies(p.id, nat, THRESHOLD, null, 'israel') : (nat[p.id] || 0) >= THRESHOLD;
+      if (ok) {
         qualified[p.id] = nat[p.id];
       }
     });

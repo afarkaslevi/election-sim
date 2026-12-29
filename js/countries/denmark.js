@@ -104,7 +104,8 @@
 
     const qualVotes = {};
     PARTIES.forEach((p) => {
-      if ((nat[p.id] || 0) >= THRESHOLD || (partyKredsTot[p.id] || 0) > 0) qualVotes[p.id] = nat[p.id];
+      const ok = ES.blocs ? ES.blocs.qualifies(p.id, nat, THRESHOLD, null, 'denmark') : (nat[p.id] || 0) >= THRESHOLD;
+      if (ok || (partyKredsTot[p.id] || 0) > 0) qualVotes[p.id] = nat[p.id];
     });
     const total175 = ES.methods.sainteLague(qualVotes, DK_PROPER_SEATS);
     const tillaegsSeats = {};

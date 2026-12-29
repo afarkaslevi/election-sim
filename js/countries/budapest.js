@@ -289,7 +289,8 @@
     // 5% threshold on valid party list votes
     const qualifiedVotes = {};
     for (const p of LIST_PARTIES) {
-      if (pct[p.id] >= THRESHOLD) qualifiedVotes[p.id] = votes[p.id];
+      const ok = ES.blocs ? ES.blocs.qualifies(p.id, pct, THRESHOLD, [5, 10, 15], 'budapest') : pct[p.id] >= THRESHOLD;
+      if (ok) qualifiedVotes[p.id] = votes[p.id];
     }
     const listSeats = ES.methods.dhondt(qualifiedVotes, LIST_SEATS);
     for (const p of LIST_PARTIES) {
