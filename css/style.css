@@ -1869,3 +1869,771 @@ td.col-ideo { min-width: 180px; max-width: 270px; }
   font-size: 11.5px;
   line-height: 1.35;
 }
+
+/* =========================================================================
+   Electoral Blocs Enhancement: Builder, Parliament Arcs, Extended Results,
+   & Highlighted Coalition Builder Containers
+   ========================================================================= */
+
+/* Shared Bloc Primitives */
+.bloc-color-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  min-width: 10px;
+  border-radius: 50%;
+  background: var(--bloc-c, var(--accent));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--bloc-c, var(--accent)) 24%, transparent);
+  flex-shrink: 0;
+}
+.bloc-color-bar {
+  display: inline-block;
+  width: 4px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--bloc-c, var(--accent));
+  flex-shrink: 0;
+}
+.bloc-color-bar.is-unaligned {
+  background: var(--muted);
+  opacity: 0.55;
+}
+
+/* 1. Enhanced Electoral Bloc Builder (Election sim view) */
+.bloc-native-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 11px 13px;
+  margin-bottom: 12px;
+  border-radius: 12px;
+  background: var(--card2);
+  border: 1px solid var(--line);
+}
+.bloc-native-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.bloc-native-kicker {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--heading);
+  letter-spacing: 0.2px;
+}
+.bloc-native-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.bloc-native-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  background: color-mix(in srgb, var(--bloc-c, var(--accent)) 10%, var(--card));
+  border: 1px solid color-mix(in srgb, var(--bloc-c, var(--accent)) 36%, var(--line));
+}
+
+.bloc-system-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 9px;
+}
+.bloc-sys-btn {
+  font-weight: 700;
+  border-color: color-mix(in srgb, var(--accent) 42%, var(--line));
+  background: color-mix(in srgb, var(--accent) 9%, var(--card));
+}
+.bloc-sys-btn:hover {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 16%, var(--card));
+}
+
+.bloc-item {
+  border: 1.5px solid color-mix(in srgb, var(--bloc-c, var(--accent)) 42%, var(--line));
+  background: color-mix(in srgb, var(--bloc-c, var(--accent)) 5%, var(--card2));
+}
+.bloc-item-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 180px;
+  min-width: 0;
+}
+.bloc-title-input {
+  flex: 1;
+  min-width: 120px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  padding: 3px 7px;
+  font: 700 13.5px 'Inter', sans-serif;
+  color: var(--heading);
+  transition: border-color 0.14s, background 0.14s;
+}
+.bloc-title-input:hover {
+  border-color: var(--line);
+  background: var(--input-bg);
+}
+.bloc-title-input:focus {
+  outline: none;
+  border-color: var(--bloc-c, var(--accent));
+  background: var(--input-bg);
+}
+.bloc-pct-pill {
+  background: color-mix(in srgb, var(--bloc-c, var(--accent)) 13%, var(--card));
+  color: var(--bloc-c, var(--accent));
+  border: 1px solid color-mix(in srgb, var(--bloc-c, var(--accent)) 30%, transparent);
+}
+.bloc-seat-pill {
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+.bloc-meta-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.bloc-mode-select,
+.bloc-add-member-select {
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 4px 9px;
+  font: 600 11.5px 'Inter', sans-serif;
+  cursor: pointer;
+}
+.bloc-add-member-select {
+  border-style: dashed;
+  border-radius: 999px;
+  padding: 4px 10px;
+  color: var(--muted);
+}
+.bloc-add-member-select:hover,
+.bloc-mode-select:hover {
+  border-color: var(--bloc-c, var(--accent));
+  color: var(--heading);
+}
+.bloc-swatches {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.bloc-swatch-btn {
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.7);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+.bloc-swatch-btn:hover { transform: scale(1.16); }
+.bloc-swatch-btn.active {
+  transform: scale(1.18);
+  box-shadow: 0 0 0 2px var(--heading);
+}
+.bloc-member-rm {
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  padding: 0 2px;
+  cursor: pointer;
+  border-radius: 4px;
+}
+.bloc-member-rm:hover { color: var(--bad); }
+.bloc-pick-chip.has-bloc {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bloc-c) 40%, transparent);
+}
+
+/* 2. Parliament View: Hemicycle Bloc Alignment Arcs, Sectors & Legend */
+.hc-bloc-sector {
+  fill-opacity: 0.09;
+  stroke-opacity: 0.26;
+  stroke-width: 0.9;
+  stroke-dasharray: 3 2.5;
+  pointer-events: none;
+  transition: fill-opacity 0.16s, stroke-opacity 0.16s;
+}
+.hc-bloc-sector.hl {
+  fill-opacity: 0.19;
+  stroke-opacity: 0.55;
+}
+.hc-bloc-arc {
+  fill: none;
+  stroke-width: 5.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.92;
+  cursor: pointer;
+  transition: stroke-width 0.15s, opacity 0.15s, filter 0.15s;
+}
+.hc-bloc-arc:hover,
+.hc-bloc-arc.hl {
+  stroke-width: 7;
+  opacity: 1;
+  filter: drop-shadow(0 1px 4px rgba(15, 23, 42, 0.28));
+}
+.hemicycle:hover circle.bloc-peer {
+  opacity: 0.84;
+}
+.hemicycle.bloc-focus circle:not(.hl) {
+  opacity: 0.32;
+}
+.hemicycle.bloc-focus circle.hl {
+  opacity: 1;
+  stroke: var(--heading);
+  stroke-width: 0.85;
+}
+
+.hc-bloc-legend {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 10px;
+  margin: 12px 0 6px;
+}
+.hc-bloc-pill {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--bloc-c, var(--accent)) 6%, var(--card2));
+  border: 1.5px solid color-mix(in srgb, var(--bloc-c, var(--accent)) 42%, var(--line));
+  transition: transform 0.14s, border-color 0.14s, box-shadow 0.14s;
+  cursor: default;
+}
+.hc-bloc-pill:hover {
+  border-color: var(--bloc-c, var(--accent));
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--bloc-c, var(--accent)) 18%, transparent);
+  transform: translateY(-1px);
+}
+.hc-bloc-pill-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  justify-content: space-between;
+}
+.hc-bloc-pill-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--heading);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hc-bloc-pill-total {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.hc-bloc-pill-members {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.hc-bloc-member-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px 2px 3px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1px solid color-mix(in srgb, var(--p-c, var(--line)) 45%, var(--line));
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+/* Seatbar Bloc Alignment Bracket Track */
+.seatbar-bloc-track {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  min-height: 20px;
+  margin-bottom: 4px;
+}
+.seatbar-bloc-track.is-compact {
+  min-height: 17px;
+  margin-bottom: 3px;
+}
+.seatbar-bloc-span {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 6px 3px;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--bloc-c, var(--accent));
+  background: color-mix(in srgb, var(--bloc-c, var(--accent)) 11%, transparent);
+  border-top: 3px solid var(--bloc-c, var(--accent));
+  border-left: 1.5px solid var(--bloc-c, var(--accent));
+  border-right: 1.5px solid var(--bloc-c, var(--accent));
+  border-radius: 6px 6px 0 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  box-sizing: border-box;
+  cursor: pointer;
+}
+.seatbar-bloc-span > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.seatbar-bloc-gap {
+  flex-shrink: 0;
+}
+.sim-preview-bar-stack {
+  display: flex;
+  flex-direction: column;
+}
+.sim-preview-chip.in-bloc {
+  border-color: color-mix(in srgb, var(--bloc-c, var(--accent)) 48%, var(--row-border));
+  background: color-mix(in srgb, var(--bloc-c, var(--accent)) 7%, var(--row-bg));
+}
+.cand.in-bloc {
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--bloc-c, var(--accent)) 40%, transparent);
+}
+.cand-bloc-pill {
+  margin-top: 6px;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--bloc-c, var(--accent));
+  background: color-mix(in srgb, var(--bloc-c, var(--accent)) 12%, var(--card));
+  border: 1px solid color-mix(in srgb, var(--bloc-c, var(--accent)) 34%, transparent);
+}
+
+/* 3. Extended Electoral Bloc Results Panel & Grouped Party Breakdown */
+.results-kpi.results-kpi-bloc {
+  border-color: color-mix(in srgb, var(--bloc-c, var(--accent)) 48%, var(--line));
+  background: color-mix(in srgb, var(--bloc-c, var(--accent)) 7%, var(--card2));
+}
+.bloc-results-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: var(--card2);
+  border: 1px solid var(--line);
+}
+.bloc-results-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.bloc-results-title {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.bloc-results-icon {
+  font-size: 20px;
+  line-height: 1;
+}
+.bloc-results-title h4 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--heading);
+}
+.bloc-results-title p {
+  margin: 2px 0 0;
+}
+
+.bloc-comp-wrap {
+  width: 100%;
+}
+.bloc-comp-bar {
+  position: relative;
+  display: flex;
+  height: 30px;
+  border-radius: 9px;
+  overflow: hidden;
+  background: var(--bg2);
+  border: 1px solid var(--line);
+}
+.bloc-comp-seg {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8px;
+  font-size: 11.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  transition: width 0.25s ease;
+}
+.bloc-comp-seg > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bloc-comp-seg.is-unaligned {
+  background: color-mix(in srgb, var(--muted) 26%, var(--bg2));
+  color: var(--text);
+  font-weight: 700;
+}
+
+.bloc-res-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 7px;
+}
+.bloc-mode-pill {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 1.5px 7px;
+  border-radius: 999px;
+  background: var(--bg2);
+  color: var(--muted);
+}
+.bloc-status-pill {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+.bloc-status-pill.is-maj {
+  background: color-mix(in srgb, var(--ok) 18%, var(--card));
+  color: var(--ok);
+}
+.bloc-status-pill.is-lead {
+  background: color-mix(in srgb, var(--bloc-c, var(--accent)) 15%, var(--card));
+  color: var(--bloc-c, var(--accent));
+}
+.bloc-res-members {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.bloc-res-member-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px 2px 3px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1px solid color-mix(in srgb, var(--p-c, var(--line)) 45%, var(--line));
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.bloc-res-member-chip.dim {
+  opacity: 0.58;
+}
+.bloc-res-member-val {
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+th.col-split,
+td.col-split {
+  min-width: 155px;
+  text-align: left;
+}
+.bloc-split-bar {
+  display: flex;
+  width: 100%;
+  height: 9px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--bg2);
+  border: 1px solid var(--line-soft);
+}
+.bloc-split-seg {
+  height: 100%;
+  transition: width 0.22s ease;
+}
+.bloc-split-caption {
+  margin-top: 4px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.bloc-empty-hint {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  border-radius: 11px;
+  background: var(--row-bg);
+  border: 1px dashed var(--line);
+}
+
+.results-subhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 2px;
+}
+.results-subhead-title {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 14px;
+  color: var(--heading);
+}
+table.results-structured tr.res-bloc-group-row td {
+  padding: 9px 16px;
+  background: color-mix(in srgb, var(--bloc-c, var(--accent)) 11%, var(--card2));
+  border-top: 1px solid color-mix(in srgb, var(--bloc-c, var(--accent)) 30%, var(--line));
+  border-bottom: 1px solid color-mix(in srgb, var(--bloc-c, var(--accent)) 24%, var(--line));
+}
+table.results-structured tr.res-bloc-group-row.is-unaligned td {
+  background: var(--card-head-bg);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.res-bloc-group-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.res-bloc-group-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--heading);
+}
+.res-bloc-group-right {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--bloc-c, var(--heading));
+  font-variant-numeric: tabular-nums;
+}
+table.results-structured tr.in-bloc td.col-party {
+  box-shadow: inset 4px 0 0 var(--bloc-c, var(--accent));
+}
+.res-bloc-tag {
+  background: color-mix(in srgb, var(--bloc-c, var(--accent)) 13%, var(--card));
+  color: var(--bloc-c, var(--accent));
+  border: 1px solid color-mix(in srgb, var(--bloc-c, var(--accent)) 34%, transparent);
+}
+
+/* 4. Coalition Builder: Highlighted Bloc Overview Cards & Framed Bloc Containers */
+.coal-preset-bloc-btn {
+  border-color: color-mix(in srgb, var(--bloc-c, var(--accent)) 48%, var(--line));
+  background: color-mix(in srgb, var(--bloc-c, var(--accent)) 10%, var(--card));
+  font-weight: 700;
+}
+.coal-preset-bloc-btn:hover {
+  border-color: var(--bloc-c, var(--accent));
+  background: color-mix(in srgb, var(--bloc-c, var(--accent)) 18%, var(--card));
+}
+
+.coal-blocs-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.coal-blocs-banner-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.coal-blocs-kicker {
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.55px;
+  color: var(--heading);
+}
+.coal-blocs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: 12px;
+}
+.coal-bloc-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 13px 15px;
+  border-radius: 13px;
+  background: var(--card2);
+  border: 1.5px solid color-mix(in srgb, var(--bloc-c, var(--accent)) 38%, var(--line));
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s, transform 0.15s;
+}
+.coal-bloc-card:hover {
+  border-color: var(--bloc-c, var(--accent));
+  transform: translateY(-1px);
+}
+.coal-bloc-card.is-full {
+  border-width: 2px;
+  border-color: var(--bloc-c, var(--accent));
+  background: color-mix(in srgb, var(--bloc-c, var(--accent)) 13%, var(--card));
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--bloc-c, var(--accent)) 20%, transparent);
+}
+.coal-bloc-card.is-partial {
+  border-style: dashed;
+  border-width: 2px;
+  border-color: var(--bloc-c, var(--accent));
+  background: color-mix(in srgb, var(--bloc-c, var(--accent)) 7%, var(--card));
+}
+.coal-bloc-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.coal-bloc-card-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  color: var(--heading);
+  min-width: 0;
+}
+.coal-bloc-card-title strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.coal-bloc-seat-badge {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2.5px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.coal-bloc-card-members {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.coal-bloc-mini-party {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px 2px 3px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1px solid color-mix(in srgb, var(--p-c, var(--line)) 45%, var(--line));
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.coal-bloc-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+}
+.coal-bloc-state-pill {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2.5px 9px;
+  border-radius: 999px;
+}
+.coal-bloc-state-pill.is-full {
+  background: color-mix(in srgb, var(--bloc-c, var(--accent)) 20%, var(--card));
+  color: var(--bloc-c, var(--accent));
+}
+.coal-bloc-state-pill.is-partial {
+  background: color-mix(in srgb, var(--warn) 18%, var(--card));
+  color: var(--warn);
+}
+.coal-bloc-state-pill.is-out {
+  background: var(--bg2);
+  color: var(--muted);
+}
+
+.coal-bloc-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.coal-bloc-group {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--bloc-c, var(--accent)) 6%, var(--card2));
+  border: 1.5px solid color-mix(in srgb, var(--bloc-c, var(--accent)) 42%, var(--line));
+  transition: border-color 0.15s, background 0.15s;
+}
+.coal-bloc-group.is-full {
+  border-color: var(--bloc-c, var(--accent));
+  background: color-mix(in srgb, var(--bloc-c, var(--accent)) 10%, var(--card2));
+}
+.coal-bloc-group.is-unaligned {
+  background: var(--card2);
+  border: 1px solid var(--line);
+}
+.coal-bloc-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.coal-bloc-group-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 13.5px;
+  color: var(--heading);
+}
+.coal-group-state {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+.coal-group-state.is-full {
+  background: color-mix(in srgb, var(--bloc-c, var(--accent)) 18%, var(--card));
+  color: var(--bloc-c, var(--accent));
+}
+.coal-group-state.is-partial {
+  background: color-mix(in srgb, var(--warn) 18%, var(--card));
+  color: var(--warn);
+}
+.coal-group-state.is-out {
+  background: var(--bg2);
+  color: var(--muted);
+}
+

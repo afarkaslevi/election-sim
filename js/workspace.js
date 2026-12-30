@@ -11,87 +11,210 @@
   /* --------------------------------------------------------------------- */
   /* 1. Pre-Election Electoral Coalitions / Joint Blocs Engine (ES.blocs)  */
   /* --------------------------------------------------------------------- */
+  const BLOC_COLORS = [
+    '#2563eb', // Royal Blue
+    '#e11d48', // Crimson Rose
+    '#059669', // Emerald Green
+    '#d97706', // Warm Amber
+    '#0284c7', // Ocean Cyan
+    '#dc2626', // Scarlet Red
+    '#0d9488', // Deep Teal
+    '#1d4ed8', // Cobalt Blue
+  ];
+
+  const BLOC_MODES = [
+    { value: 'full', short: 'Joint Pact', label: 'Full Joint Pact (List + Constituencies)' },
+    { value: 'smc', short: 'District Pact', label: 'Constituency Stand-Down Pact Only' },
+    { value: 'list', short: 'Joint List', label: 'Joint Proportional List Only' },
+  ];
+
   const COUNTRY_BLOC_PRESETS = {
     hungary: [
-      { name: 'United Opposition Pact', members: ['TISZA', 'DK', 'MKKP', 'MOMENTUM', 'MSZP', 'JOBBIK', 'LMP'], discipline: 0.94 },
-      { name: 'Democratic Left–Liberal Bloc', members: ['MSZP', 'SZDSZ', 'DK', 'LMP', 'MOMENTUM'], discipline: 0.96 },
-      { name: 'National Right Pact', members: ['FIDESZ', 'KDNP', 'MDF', 'FKGP', 'MIHAZANK'], discipline: 0.95 },
-      { name: '1990 Christian-Conservative Bloc', members: ['MDF', 'FKGP', 'KDNP'], discipline: 0.94 },
+      { name: 'United Opposition Pact', members: ['TISZA', 'DK', 'MKKP', 'MOMENTUM', 'MSZP', 'JOBBIK', 'LMP'], discipline: 0.94, color: '#0284c7' },
+      { name: 'Democratic Left–Liberal Bloc', members: ['MSZP', 'SZDSZ', 'DK', 'LMP', 'MOMENTUM'], discipline: 0.96, color: '#e11d48' },
+      { name: 'National Right Pact', members: ['FIDESZ', 'KDNP', 'MDF', 'FKGP', 'MIHAZANK'], discipline: 0.95, color: '#d97706' },
+      { name: '1990 Christian-Conservative Bloc', members: ['MDF', 'FKGP', 'KDNP'], discipline: 0.94, color: '#059669' },
     ],
     budapest: [
-      { name: 'Progressive City Pact', members: ['dk', 'mkkp', 'tisza'], discipline: 0.94 },
-      { name: 'Urban Reform Alliance', members: ['tisza', 'vitezy_list', 'mkkp'], discipline: 0.95 },
-      { name: 'Mayoral Joint Front (Karácsony + Vitézy)', members: ['karacsony', 'vitezy'], discipline: 0.90 },
+      { name: 'Progressive City Pact', members: ['dk', 'mkkp', 'tisza'], discipline: 0.94, color: '#0284c7' },
+      { name: 'Urban Reform Alliance', members: ['tisza', 'vitezy_list', 'mkkp'], discipline: 0.95, color: '#0d9488' },
+      { name: 'Mayoral Joint Front (Karácsony + Vitézy)', members: ['karacsony', 'vitezy'], discipline: 0.90, color: '#059669' },
     ],
     eu: [
-      { name: 'Pro-EU Centrist Alliance', members: ['EPP', 'SD', 'RENEW'], discipline: 0.95 },
-      { name: 'Progressive Green–Left Bloc', members: ['SD', 'GREENS', 'LEFT'], discipline: 0.95 },
-      { name: 'Sovereigntist & National Right Bloc', members: ['ECR', 'PFE', 'ESN'], discipline: 0.94 },
+      { name: 'Pro-EU Centrist Alliance', members: ['EPP', 'SD', 'RENEW'], discipline: 0.95, color: '#2563eb' },
+      { name: 'Progressive Green–Left Bloc', members: ['SD', 'GREENS', 'LEFT'], discipline: 0.95, color: '#e11d48' },
+      { name: 'Sovereigntist & National Right Bloc', members: ['ECR', 'PFE', 'ESN'], discipline: 0.94, color: '#1d4ed8' },
     ],
     germany: [
-      { name: 'CDU/CSU Joint National List', members: ['CDU', 'CSU'], discipline: 0.99 },
-      { name: 'Red–Green Alliance (SPD + Grüne)', members: ['SPD', 'GRUNE'], discipline: 0.95 },
-      { name: 'Left Front (Die Linke + BSW)', members: ['LINKE', 'BSW'], discipline: 0.92 },
-      { name: 'Bourgeois Centre-Right Pact (CDU + CSU + FDP + FW)', members: ['CDU', 'CSU', 'FDP', 'FW'], discipline: 0.93 },
+      { name: 'CDU/CSU Union Joint List', members: ['CDU', 'CSU'], discipline: 0.99, color: '#2563eb' },
+      { name: 'Red–Green Alliance (SPD + Grüne)', members: ['SPD', 'GRUNE'], discipline: 0.95, color: '#e11d48' },
+      { name: 'Left Front (Die Linke + BSW)', members: ['LINKE', 'BSW'], discipline: 0.92, color: '#dc2626' },
+      { name: 'Bourgeois Centre-Right Pact', members: ['CDU', 'CSU', 'FDP', 'FW'], discipline: 0.93, color: '#0284c7' },
     ],
     france: [
-      { name: 'Nouveau Front Populaire (Left Bloc)', members: ['lfi', 'ps', 'eco', 'pcf', 'melenchon', 'glucksmann', 'tondelier', 'roussel'], discipline: 0.94 },
-      { name: 'Ensemble (Presidential Centre Bloc)', members: ['ren', 'hor', 'modem', 'philippe', 'attal'], discipline: 0.95 },
-      { name: 'Union des Droites (RN + UDR + Reconquête)', members: ['rn', 'udr', 'rec', 'zemmour', 'nda'], discipline: 0.94 },
-      { name: 'Republican Right–Centre Pact', members: ['lr', 'hor', 'ren', 'retailleau', 'philippe'], discipline: 0.92 },
+      { name: 'Nouveau Front Populaire (Left Bloc)', members: ['lfi', 'ps', 'eco', 'pcf', 'melenchon', 'glucksmann', 'tondelier', 'roussel'], discipline: 0.94, color: '#e11d48' },
+      { name: 'Ensemble (Presidential Centre Bloc)', members: ['ren', 'hor', 'modem', 'philippe', 'attal'], discipline: 0.95, color: '#d97706' },
+      { name: 'Union des Droites (RN + UDR + R!)', members: ['rn', 'udr', 'rec', 'zemmour', 'nda'], discipline: 0.94, color: '#1d4ed8' },
+      { name: 'Republican Right–Centre Pact', members: ['lr', 'hor', 'ren', 'retailleau', 'philippe'], discipline: 0.92, color: '#0284c7' },
     ],
     uk: [
-      { name: 'Progressive Alliance (Lab + Lib Dem + Green)', members: ['lab', 'ld', 'green'], discipline: 0.93 },
-      { name: 'Unite the Right Pact (Conservative + Reform UK)', members: ['con', 'ref'], discipline: 0.94 },
-      { name: 'Celtic & Progressive Pact (SNP + Plaid + Green)', members: ['snp', 'pc', 'green'], discipline: 0.95 },
-      { name: 'NI Unionist Pact (DUP + UUP + TUV)', members: ['dup', 'uup', 'tuv'], discipline: 0.95 },
+      { name: 'Progressive Alliance (Lab + LD + Green)', members: ['lab', 'ld', 'green'], discipline: 0.93, color: '#e11d48', mode: 'smc' },
+      { name: 'Unite the Right Pact (Con + Reform UK)', members: ['con', 'ref'], discipline: 0.94, color: '#0284c7', mode: 'smc' },
+      { name: 'Celtic & Green Pact (SNP + PC + Green)', members: ['snp', 'pc', 'green'], discipline: 0.95, color: '#059669', mode: 'smc' },
+      { name: 'NI Unionist Pact (DUP + UUP + TUV)', members: ['dup', 'uup', 'tuv'], discipline: 0.95, color: '#d97706', mode: 'smc' },
     ],
     usa: [
-      { name: 'Progressive–Independent Fusion', members: ['D', 'I', 'MAMDANI'], discipline: 0.95 },
-      { name: 'NYC Anti-Mamdani Fusion Ticket', members: ['CUOMO', 'SLIWA', 'ADAMS'], discipline: 0.90 },
+      { name: 'Progressive–Independent Fusion', members: ['D', 'I', 'MAMDANI'], discipline: 0.95, color: '#2563eb' },
+      { name: 'NYC Anti-Mamdani Fusion Ticket', members: ['CUOMO', 'SLIWA', 'ADAMS'], discipline: 0.90, color: '#d97706' },
     ],
     canada: [
-      { name: 'Progressive Stand-Down Pact (Liberal + NDP + Green)', members: ['LPC', 'NDP', 'GPC'], discipline: 0.93 },
-      { name: 'United Right Pact (Conservative + PPC)', members: ['CPC', 'PPC'], discipline: 0.94 },
+      { name: 'Progressive Stand-Down Pact (LPC + NDP + GPC)', members: ['LPC', 'NDP', 'GPC'], discipline: 0.93, color: '#e11d48', mode: 'smc' },
+      { name: 'United Right Pact (CPC + PPC)', members: ['CPC', 'PPC'], discipline: 0.94, color: '#2563eb', mode: 'smc' },
     ],
     denmark: [
-      { name: 'Rød Blok (Red–Green Electoral Alliance)', members: ['A', 'SF', 'O_RED', 'ALT', 'B'], discipline: 0.96 },
-      { name: 'Blå Blok (Liberal–Conservative Pact)', members: ['V', 'I', 'C', 'AE', 'O_DPP', 'H'], discipline: 0.95 },
-      { name: 'SVM Centrist Pact', members: ['A', 'V', 'M'], discipline: 0.94 },
+      { name: 'Rød Blok (Red–Green Alliance)', members: ['A', 'SF', 'O_RED', 'ALT', 'B'], discipline: 0.96, color: '#e11d48' },
+      { name: 'Blå Blok (Liberal–Conservative Pact)', members: ['V', 'I', 'C', 'AE', 'O_DPP', 'H'], discipline: 0.95, color: '#2563eb' },
+      { name: 'SVM Centrist Pact', members: ['A', 'V', 'M'], discipline: 0.94, color: '#0d9488' },
     ],
     italy: [
-      { name: 'Campo Largo (Full Progressive Alliance)', members: ['PD', 'M5S', 'AVS', 'PE'], discipline: 0.94 },
-      { name: 'Terzo Polo + +Europa Liberal List', members: ['AZIV', 'PE'], discipline: 0.96 },
-      { name: 'Centrodestra Unito Joint List', members: ['FDI', 'LEGA', 'FI', 'NM'], discipline: 0.97 },
+      { name: 'Campo Largo (Progressive Bloc)', members: ['PD', 'M5S', 'AVS', 'PE'], discipline: 0.94, color: '#e11d48' },
+      { name: 'Terzo Polo + +Europa Liberal List', members: ['AZIV', 'PE'], discipline: 0.96, color: '#0284c7' },
+      { name: 'Centrodestra Unito Joint List', members: ['FDI', 'LEGA', 'FI', 'NM'], discipline: 0.97, color: '#2563eb' },
     ],
     spain: [
-      { name: 'Frente Amplio de Izquierdas (PSOE + Sumar + Podemos)', members: ['PSOE', 'SUMAR', 'PODEMOS'], discipline: 0.95 },
-      { name: 'España Suma (PP + Vox Joint Lists)', members: ['PP', 'VOX'], discipline: 0.94 },
-      { name: 'Plurinational Left Pact (ERC + Bildu + BNG)', members: ['ERC', 'BILDU', 'BNG'], discipline: 0.97 },
+      { name: 'Bloque de Izquierdas (PSOE + Sumar + Podemos)', members: ['PSOE', 'SUMAR', 'PODEMOS'], discipline: 0.95, color: '#e11d48' },
+      { name: 'España Suma (PP + Vox Pact)', members: ['PP', 'VOX'], discipline: 0.94, color: '#2563eb' },
+      { name: 'Plurinational Left Pact (ERC + Bildu + BNG)', members: ['ERC', 'BILDU', 'BNG'], discipline: 0.97, color: '#059669' },
     ],
     israel: [
-      { name: 'Centrist–Zionist Joint List (Yashar + Yesh Atid + Blue & White)', members: ['YASHAR', 'YA', 'NU'], discipline: 0.96 },
-      { name: 'Joint Arab List (Hadash + Ra\'am + Balad)', members: ['HADASH', 'RAAM', 'BALAD'], discipline: 0.96 },
-      { name: 'National–Religious Bloc (Likud + RZ + Otzma)', members: ['LIKUD', 'RZ', 'OY'], discipline: 0.97 },
-      { name: 'Haredi Torah Bloc (Shas + UTJ)', members: ['SHAS', 'UTJ'], discipline: 0.99 },
+      { name: 'Centrist–Democratic Bloc (Yashar + YA + NU)', members: ['YASHAR', 'YA', 'NU'], discipline: 0.96, color: '#0284c7' },
+      { name: 'Joint Arab List (Hadash + Ra\'am + Balad)', members: ['HADASH', 'RAAM', 'BALAD'], discipline: 0.96, color: '#059669' },
+      { name: 'National–Religious Bloc (Likud + RZ + Otzma)', members: ['LIKUD', 'RZ', 'OY'], discipline: 0.97, color: '#2563eb' },
+      { name: 'Haredi Torah Bloc (Shas + UTJ)', members: ['SHAS', 'UTJ'], discipline: 0.99, color: '#d97706' },
     ],
     poland: [
-      { name: 'October 15 Democratic Joint List (KO + TD + Lewica)', members: ['KO', 'TD', 'LEWICA', 'TRZASKOWSKI', 'HOLOWNIA', 'BIEJAT'], discipline: 0.95 },
-      { name: 'National Right Pact (PiS + Konfederacja)', members: ['PIS', 'KONF', 'NAWROCKI', 'MENTZEN'], discipline: 0.92 },
-      { name: 'United Left (Lewica + Razem)', members: ['LEWICA', 'BIEJAT', 'ZANDBERG'], discipline: 0.96 },
+      { name: 'October 15 Democratic Pact (KO + TD + Lewica)', members: ['KO', 'TD', 'LEWICA', 'TRZASKOWSKI', 'HOLOWNIA', 'BIEJAT'], discipline: 0.95, color: '#0284c7' },
+      { name: 'National Right Pact (PiS + Konfederacja)', members: ['PIS', 'KONF', 'NAWROCKI', 'MENTZEN'], discipline: 0.92, color: '#2563eb' },
+      { name: 'United Left (Lewica + Razem)', members: ['LEWICA', 'BIEJAT', 'ZANDBERG'], discipline: 0.96, color: '#e11d48' },
     ],
     ukraine: [
-      { name: 'Pro-European Reform Pact (SN + Holos + PES)', members: ['SN', 'HOLOS', 'PES', 'ZELENSKY', 'POROSHENKO'], discipline: 0.93 },
-      { name: 'National Democratic Bloc (PES + Batkivshchyna + Holos)', members: ['PES', 'BAT', 'HOLOS', 'POROSHENKO', 'TYMOSHENKO'], discipline: 0.92 },
+      { name: 'Pro-European Reform Pact (SN + Holos + PES)', members: ['SN', 'HOLOS', 'PES', 'ZELENSKY', 'POROSHENKO'], discipline: 0.93, color: '#059669' },
+      { name: 'National Democratic Bloc (PES + Batkivshchyna + Holos)', members: ['PES', 'BAT', 'HOLOS', 'POROSHENKO', 'TYMOSHENKO'], discipline: 0.92, color: '#2563eb' },
     ],
     russia: [
-      { name: 'Democratic Liberal Pact (Yabloko + SPS)', members: ['YABLOKO', 'SPS', 'YAVLINSKY', 'MITROKHIN', 'NAVALNY'], discipline: 0.95 },
-      { name: 'Left–Patriotic Front (KPRF + Rodina)', members: ['KPRF', 'RODINA', 'ZYUGANOV', 'MELNIKOV'], discipline: 0.94 },
+      { name: 'Democratic Liberal Pact (Yabloko + SPS)', members: ['YABLOKO', 'SPS', 'YAVLINSKY', 'MITROKHIN', 'NAVALNY'], discipline: 0.95, color: '#059669' },
+      { name: 'Left–Patriotic Front (KPRF + Rodina)', members: ['KPRF', 'RODINA', 'ZYUGANOV', 'MELNIKOV'], discipline: 0.94, color: '#dc2626' },
     ],
   };
 
-  const blocStore = {}; // scopeKey -> [{ id, name, members, discipline, enabled }]
-  const blocCtx = {};   // countryId -> { scopeKey, parties, values, onChange, hostEl }
+  // 1-Click Full Multi-Bloc System Scenarios (sets up 2–3 competing blocs simultaneously)
+  const COUNTRY_MULTIBLOC_SYSTEMS = {
+    hungary: [
+      {
+        label: '⚡ Two-Bloc System (National Right vs. United Opposition)',
+        blocs: [
+          { name: 'United Opposition Bloc', members: ['TISZA', 'DK', 'MKKP', 'MOMENTUM', 'MSZP', 'JOBBIK', 'LMP', 'SZDSZ'], discipline: 0.94, color: '#0284c7' },
+          { name: 'National Right Bloc', members: ['FIDESZ', 'KDNP', 'MDF', 'FKGP', 'MIHAZANK'], discipline: 0.95, color: '#d97706' },
+        ],
+      },
+    ],
+    denmark: [
+      {
+        label: '⚡ Classic Rød Blok vs. Blå Blok',
+        blocs: [
+          { name: 'Rød Blok (Red–Green)', members: ['A', 'SF', 'O_RED', 'ALT', 'B'], discipline: 0.96, color: '#e11d48' },
+          { name: 'Blå Blok (Blue Right)', members: ['V', 'I', 'C', 'AE', 'O_DPP', 'H'], discipline: 0.95, color: '#2563eb' },
+        ],
+      },
+    ],
+    germany: [
+      {
+        label: '⚡ Two-Camp Polarization (Red–Green vs. Bourgeois Right)',
+        blocs: [
+          { name: 'Red–Green Camp', members: ['SPD', 'GRUNE'], discipline: 0.95, color: '#e11d48' },
+          { name: 'Bourgeois Centre-Right Bloc', members: ['CDU', 'CSU', 'FDP', 'FW'], discipline: 0.95, color: '#2563eb' },
+        ],
+      },
+    ],
+    uk: [
+      {
+        label: '⚡ Two-Bloc Stand-Down (Progressive Pact vs. Unite the Right)',
+        blocs: [
+          { name: 'Progressive Alliance', members: ['lab', 'ld', 'green'], discipline: 0.93, color: '#e11d48', mode: 'smc' },
+          { name: 'Unite the Right Pact', members: ['con', 'ref'], discipline: 0.94, color: '#0284c7', mode: 'smc' },
+        ],
+      },
+    ],
+    france: [
+      {
+        label: '⚡ Tripolar 3-Bloc System (NFP vs. Ensemble vs. National Right)',
+        blocs: [
+          { name: 'Nouveau Front Populaire', members: ['lfi', 'ps', 'eco', 'pcf', 'melenchon', 'glucksmann', 'tondelier', 'roussel'], discipline: 0.94, color: '#e11d48' },
+          { name: 'Ensemble (Centre)', members: ['ren', 'hor', 'modem', 'philippe', 'attal'], discipline: 0.95, color: '#d97706' },
+          { name: 'Union des Droites', members: ['rn', 'udr', 'rec', 'zemmour', 'nda'], discipline: 0.95, color: '#1d4ed8' },
+        ],
+      },
+    ],
+    italy: [
+      {
+        label: '⚡ Bipolar System (Campo Largo vs. Centrodestra)',
+        blocs: [
+          { name: 'Campo Largo (Progressives)', members: ['PD', 'M5S', 'AVS', 'PE'], discipline: 0.94, color: '#e11d48' },
+          { name: 'Centrodestra Unito', members: ['FDI', 'LEGA', 'FI', 'NM'], discipline: 0.97, color: '#2563eb' },
+        ],
+      },
+    ],
+    spain: [
+      {
+        label: '⚡ Two-Bloc System (Izquierdas vs. Derechas)',
+        blocs: [
+          { name: 'Bloque de Izquierdas', members: ['PSOE', 'SUMAR', 'PODEMOS'], discipline: 0.95, color: '#e11d48' },
+          { name: 'Bloque de Derechas', members: ['PP', 'VOX'], discipline: 0.94, color: '#2563eb' },
+        ],
+      },
+    ],
+    israel: [
+      {
+        label: '⚡ Two-Camp System (National–Haredi vs. Democratic–Centrist)',
+        blocs: [
+          { name: 'National–Religious & Haredi Camp', members: ['LIKUD', 'SHAS', 'UTJ', 'RZ', 'OY'], discipline: 0.97, color: '#2563eb' },
+          { name: 'Centrist–Democratic Camp', members: ['YASHAR', 'YA', 'NU', 'DEM'], discipline: 0.95, color: '#0284c7' },
+        ],
+      },
+    ],
+    poland: [
+      {
+        label: '⚡ Two-Bloc System (October 15 Democratic Pact vs. National Right)',
+        blocs: [
+          { name: 'Democratic Coalition Bloc', members: ['KO', 'TD', 'LEWICA', 'TRZASKOWSKI', 'HOLOWNIA', 'BIEJAT'], discipline: 0.95, color: '#0284c7' },
+          { name: 'National Right Bloc', members: ['PIS', 'KONF', 'NAWROCKI', 'MENTZEN'], discipline: 0.92, color: '#2563eb' },
+        ],
+      },
+    ],
+    eu: [
+      {
+        label: '⚡ Three-Bloc Euro-Parliament (Left–Green vs. Grand Centre vs. Right)',
+        blocs: [
+          { name: 'Green–Left Progressive Bloc', members: ['GREENS', 'LEFT'], discipline: 0.95, color: '#059669' },
+          { name: 'Pro-EU Grand Centre', members: ['EPP', 'SD', 'RENEW'], discipline: 0.95, color: '#2563eb' },
+          { name: 'Sovereigntist Right Bloc', members: ['ECR', 'PFE', 'ESN'], discipline: 0.94, color: '#d97706' },
+        ],
+      },
+    ],
+    canada: [
+      {
+        label: '⚡ Two-Bloc Stand-Down (Progressive Pact vs. United Right)',
+        blocs: [
+          { name: 'Progressive Pact', members: ['LPC', 'NDP', 'GPC'], discipline: 0.93, color: '#e11d48', mode: 'smc' },
+          { name: 'United Right Pact', members: ['CPC', 'PPC'], discipline: 0.94, color: '#2563eb', mode: 'smc' },
+        ],
+      },
+    ],
+  };
+
+  const blocStore = {};   // scopeKey -> [{ id, name, members, discipline, enabled, color, mode }]
+  const nativeStore = {}; // countryId -> [{ id, name, members, discipline, enabled, color, mode, nativeMath: true }]
+  const blocCtx = {};     // countryId -> { scopeKey, parties, values, onChange, hostEl, sliderCard }
 
   function getScopeKey(cid, parties) {
     const c = cid || ES.activeCountryId || 'hungary';
@@ -99,7 +222,23 @@
     return sig ? `${c}::${sig}` : (blocCtx[c] ? blocCtx[c].scopeKey : c);
   }
 
+  function pickNextBlocColor(existingList, fallbackColor) {
+    const used = new Set((existingList || []).map((b) => (b.color || '').toLowerCase()));
+    if (fallbackColor && !used.has(fallbackColor.toLowerCase())) return fallbackColor;
+    for (const col of BLOC_COLORS) {
+      if (!used.has(col.toLowerCase())) return col;
+    }
+    return BLOC_COLORS[(existingList ? existingList.length : 0) % BLOC_COLORS.length];
+  }
+
+  function cleanStr(s) {
+    return String(s || '').trim().toLowerCase();
+  }
+
   const blocs = (ES.blocs = {
+    COLORS: BLOC_COLORS,
+    MODES: BLOC_MODES,
+
     getList(cid, parties) {
       const c = cid || ES.activeCountryId || 'hungary';
       const key = parties ? getScopeKey(c, parties) : (blocCtx[c] ? blocCtx[c].scopeKey : c);
@@ -107,29 +246,225 @@
       return blocStore[key];
     },
 
-    getActive(cid, keySet) {
+    /**
+     * Register built-in country-level alliances (e.g. France NFP/Ensemble/RN-UDR or Italy Centrodestra/Centrosinistra)
+     * whose vote pooling is computed natively by the country module, so Parliament, Results, and Coalition views
+     * highlight them automatically without double-pooling their votes.
+     */
+    setNativeBlocs(cid, list) {
+      const c = cid || ES.activeCountryId || 'hungary';
+      nativeStore[c] = (list || [])
+        .filter((b) => b && Array.isArray(b.members) && b.members.length >= 2 && b.enabled !== false)
+        .map((b, idx) => ({
+          id: b.id || `native_${c}_${idx}`,
+          name: b.name,
+          members: Array.from(new Set(b.members)).filter(Boolean),
+          discipline: b.discipline || 0.96,
+          color: b.color || BLOC_COLORS[idx % BLOC_COLORS.length],
+          mode: b.mode || 'full',
+          enabled: true,
+          nativeMath: true,
+        }));
+      if (blocCtx[c] && blocCtx[c].hostEl && blocCtx[c].hostEl.isConnected) {
+        this.renderCard(c);
+      }
+    },
+
+    getNativeBlocs(cid) {
+      const c = cid || ES.activeCountryId || 'hungary';
+      return nativeStore[c] || [];
+    },
+
+    /**
+     * Resolve any party or results-table row object (even when `id` was omitted in country rows)
+     * to its canonical party `id` for the given country.
+     */
+    resolvePartyId(partyOrId, cid) {
+      if (!partyOrId) return null;
+      if (typeof partyOrId === 'string') return partyOrId;
+      if (partyOrId.id) return partyOrId.id;
+
+      const c = cid || ES.activeCountryId || 'hungary';
+      const candidates = [];
+      if (blocCtx[c] && Array.isArray(blocCtx[c].parties)) candidates.push(...blocCtx[c].parties);
+      if (wsState && wsState.lastHemicycleData && Array.isArray(wsState.lastHemicycleData.parties)) {
+        candidates.push(...wsState.lastHemicycleData.parties);
+      }
+
+      const targetName = cleanStr(partyOrId.name);
+      const targetShort = cleanStr(partyOrId.short);
+      const targetBase = targetName.split(' (')[0].split(' – ')[0].trim();
+      const shortBase = targetShort.split(' (')[0].split(' – ')[0].trim();
+      const targetLeader = cleanStr(partyOrId.leader);
+
+      for (const p of candidates) {
+        if (!p || !p.id) continue;
+        const pid = cleanStr(p.id);
+        const pName = cleanStr(p.name);
+        const pShort = cleanStr(p.short);
+        if (
+          (targetShort && (targetShort === pShort || targetShort === pid || targetShort === pName)) ||
+          (shortBase && (shortBase === pShort || shortBase === pid || shortBase === pName)) ||
+          (targetName && (targetName === pName || targetName === pShort || targetName === pid)) ||
+          (targetBase && (targetBase === pName || targetBase === pShort))
+        ) {
+          return p.id;
+        }
+        // Check if leader field contains "(Full Party Name)" as in italy.js
+        if (pName && targetLeader && targetLeader.includes(`(${pName})`)) {
+          return p.id;
+        }
+      }
+
+      const ideo = ES.getIdeology ? ES.getIdeology(partyOrId) : null;
+      if (ideo && ideo.id) return ideo.id;
+      return null;
+    },
+
+    /**
+     * Active user-created blocs used by electoral math hooks (excludes nativeMath blocs).
+     */
+    getActive(cid, keySet, stage = null) {
       const list = this.getList(cid);
       return list
-        .filter((b) => b.enabled && Array.isArray(b.members) && b.members.length >= 2)
-        .map((b) => {
+        .filter((b) => {
+          if (!b.enabled || !Array.isArray(b.members) || b.members.length < 2) return false;
+          const m = b.mode || 'full';
+          if (stage === 'list' && m === 'smc') return false;
+          if (stage === 'smc' && m === 'list') return false;
+          return true;
+        })
+        .map((b, idx) => {
           const present = keySet ? b.members.filter((m) => keySet.has(m)) : b.members.slice();
-          return { ...b, present };
+          return {
+            ...b,
+            color: b.color || BLOC_COLORS[idx % BLOC_COLORS.length],
+            mode: b.mode || 'full',
+            present,
+          };
         })
         .filter((b) => b.present.length >= 2);
     },
 
-    blocForParty(pid, cid) {
-      if (!pid) return null;
-      const list = this.getList(cid);
-      return list.find((b) => b.enabled && b.members.length >= 2 && b.members.includes(pid)) || null;
+    /**
+     * Unified active blocs for visual highlighting across Parliamentary seats, Results, and Coalition Builder.
+     * Merges user-created blocs with active native country blocs (user blocs take precedence on member overlap).
+     */
+    getDisplayBlocs(cid, partyListOrSet) {
+      const c = cid || ES.activeCountryId || 'hungary';
+      let keySet = null;
+      if (partyListOrSet instanceof Set) {
+        keySet = partyListOrSet;
+      } else if (Array.isArray(partyListOrSet)) {
+        keySet = new Set(partyListOrSet.map((p) => this.resolvePartyId(p, c)).filter(Boolean));
+      }
+
+      const userAct = this.getList(c).filter((b) => b.enabled && Array.isArray(b.members) && b.members.length >= 2);
+      const claimed = new Set();
+      userAct.forEach((b) => b.members.forEach((m) => claimed.add(m)));
+
+      const combined = userAct.map((b, idx) => ({
+        ...b,
+        color: b.color || BLOC_COLORS[idx % BLOC_COLORS.length],
+        mode: b.mode || 'full',
+        nativeMath: false,
+      }));
+
+      (nativeStore[c] || []).forEach((nb, nIdx) => {
+        if (!nb.enabled) return;
+        const freeMembers = nb.members.filter((m) => !claimed.has(m));
+        if (freeMembers.length >= 2) {
+          combined.push({
+            ...nb,
+            members: freeMembers,
+            color: nb.color || BLOC_COLORS[(combined.length + nIdx) % BLOC_COLORS.length],
+            mode: nb.mode || 'full',
+            nativeMath: true,
+          });
+        }
+      });
+
+      return combined
+        .map((b) => {
+          const present = keySet ? b.members.filter((m) => keySet.has(m)) : b.members.slice();
+          return { ...b, present };
+        })
+        .filter((b) => (keySet ? b.present.length >= 2 : b.members.length >= 2));
     },
 
-    addBloc(cid, name, members, discipline = 0.95) {
+    blocForParty(pid, cid) {
+      const resolved = this.resolvePartyId(pid, cid);
+      if (!resolved) return null;
+      const list = this.getList(cid);
+      return list.find((b) => b.enabled && b.members.length >= 2 && b.members.includes(resolved)) || null;
+    },
+
+    getDisplayBlocForParty(partyOrId, cid) {
+      const resolved = this.resolvePartyId(partyOrId, cid);
+      if (!resolved) return null;
+      const all = this.getDisplayBlocs(cid);
+      return all.find((b) => b.members.includes(resolved)) || null;
+    },
+
+    /**
+     * Order an array of party objects so members of any active display bloc sit contiguously
+     * while preserving each party's own color/logo/seats and overall left-to-right ideological order.
+     */
+    orderPartiesByBloc(parties, cid) {
+      if (!Array.isArray(parties) || parties.length <= 2) return (parties || []).slice();
+      const c = cid || ES.activeCountryId || 'hungary';
+      const dispBlocs = this.getDisplayBlocs(c, parties);
+      if (!dispBlocs.length) return parties.slice();
+
+      const pToBloc = new Map();
+      dispBlocs.forEach((b) => {
+        b.present.forEach((pid) => pToBloc.set(pid, b));
+      });
+
+      // Group contiguous units: each bloc becomes one unit positioned at the seat-weighted average index of its members
+      const blocBuckets = new Map();
+      parties.forEach((p, idx) => {
+        const pid = this.resolvePartyId(p, c);
+        const b = pid ? pToBloc.get(pid) : null;
+        if (b) {
+          if (!blocBuckets.has(b.id)) {
+            blocBuckets.set(b.id, { bloc: b, items: [], weightSum: 0, weightedIdx: 0, firstIdx: idx });
+          }
+          const bucket = blocBuckets.get(b.id);
+          const w = Math.max(1, +p.seats || 1);
+          bucket.items.push(p);
+          bucket.weightSum += w;
+          bucket.weightedIdx += idx * w;
+        }
+      });
+
+      const units = [];
+      const emittedBlocs = new Set();
+      parties.forEach((p, idx) => {
+        const pid = this.resolvePartyId(p, c);
+        const b = pid ? pToBloc.get(pid) : null;
+        if (!b) {
+          units.push({ pos: idx, items: [p] });
+        } else if (!emittedBlocs.has(b.id)) {
+          emittedBlocs.add(b.id);
+          const bucket = blocBuckets.get(b.id);
+          const avgPos = bucket.weightSum > 0 ? bucket.weightedIdx / bucket.weightSum : bucket.firstIdx;
+          units.push({ pos: avgPos, items: bucket.items });
+        }
+      });
+
+      units.sort((a, b) => a.pos - b.pos);
+      const ordered = [];
+      units.forEach((u) => ordered.push(...u.items));
+      return ordered;
+    },
+
+    addBloc(cid, name, members, discipline = 0.95, opts = {}) {
       const c = cid || ES.activeCountryId || 'hungary';
       const list = this.getList(c);
       const cleanMembers = Array.from(new Set(members)).filter(Boolean);
       if (cleanMembers.length < 2) return null;
-      // Remove selected parties from any existing bloc so a party is only in one bloc at a time
+      // Remove selected parties from any existing user bloc so a party is only in one bloc at a time
       for (let i = list.length - 1; i >= 0; i--) {
         list[i].members = list[i].members.filter((m) => !cleanMembers.includes(m));
         if (list[i].members.length < 2) list.splice(i, 1);
@@ -140,16 +475,38 @@
       const autoName =
         (name && name.trim()) ||
         cleanMembers.map((id) => (pMap[id] ? pMap[id].short || pMap[id].name.split(' ')[0] : id)).join(' + ') + ' Bloc';
+      const chosenColor = pickNextBlocColor(list, opts.color);
       const entry = {
-        id: 'bloc_' + Date.now() + '_' + Math.floor(Math.random() * 999),
+        id: 'bloc_' + Date.now() + '_' + Math.floor(Math.random() * 9999),
         name: autoName,
         members: cleanMembers,
         discipline: Math.max(0.7, Math.min(1, +discipline || 0.95)),
+        color: chosenColor,
+        mode: opts.mode || 'full',
         enabled: true,
       };
       list.push(entry);
-      this.notify(c);
+      if (!opts.silent) this.notify(c);
       return entry;
+    },
+
+    applySystemPreset(cid, blocDefs) {
+      const c = cid || ES.activeCountryId || 'hungary';
+      const ctx = blocCtx[c];
+      const pIds = ctx && ctx.parties ? new Set(ctx.parties.map((p) => p.id)) : null;
+      const list = this.getList(c);
+      list.length = 0;
+      (blocDefs || []).forEach((def) => {
+        const valid = pIds ? def.members.filter((m) => pIds.has(m)) : def.members.slice();
+        if (valid.length >= 2) {
+          this.addBloc(c, def.name, valid, def.discipline, {
+            color: def.color,
+            mode: def.mode || 'full',
+            silent: true,
+          });
+        }
+      });
+      this.notify(c);
     },
 
     removeBloc(cid, blocId) {
@@ -173,25 +530,25 @@
       const c = cid || ES.activeCountryId || 'hungary';
       const ctx = blocCtx[c];
       if (ctx) {
-        this.renderCard(c);
         if (typeof ctx.onChange === 'function') ctx.onChange();
+        this.renderCard(c);
       }
     },
 
     /**
      * Pool member votes into each active bloc's lead party.
+     * `stage`: 'list' (default) or 'smc' (single-member constituency).
      * Returns { votes, activeBlocs, leadMap } without mutating voteObj.
      */
-    poolVotes(voteObj, cid) {
+    poolVotes(voteObj, cid, stage = 'list') {
       const out = { ...voteObj };
       if (!voteObj || typeof voteObj !== 'object') return { votes: out, activeBlocs: [], leadMap: {} };
       const keys = new Set(Object.keys(voteObj));
-      const activeBlocs = this.getActive(cid, keys);
+      const activeBlocs = this.getActive(cid, keys, stage);
       if (!activeBlocs.length) return { votes: out, activeBlocs: [], leadMap: {} };
 
       const leadMap = {};
       activeBlocs.forEach((b) => {
-        // Lead party is the member with highest vote in voteObj (tie-broken by b.present order)
         let lead = b.present[0];
         let bestV = +voteObj[lead] || 0;
         b.present.forEach((m) => {
@@ -217,12 +574,11 @@
     },
 
     /**
-     * Check whether party `pid` clears an electoral threshold when active blocs are accounted for.
-     * `tiers` can be a number (e.g. 5.0) or array for multi-party joint lists (e.g. [5, 10, 15] in Hungary or [5, 8] in Poland).
+     * Check whether party `pid` clears a proportional list threshold when active blocs are accounted for.
      */
     qualifies(pid, rawVotePctObj, baseThreshold, tiers, cid) {
       const keys = new Set(Object.keys(rawVotePctObj || {}));
-      const activeBlocs = this.getActive(cid, keys);
+      const activeBlocs = this.getActive(cid, keys, 'list');
       for (const b of activeBlocs) {
         if (b.present.includes(pid)) {
           let combined = 0;
@@ -242,13 +598,13 @@
     },
 
     /**
-     * Split pooled seats won by bloc lead parties back across bloc members proportionally.
+     * Split pooled list seats won by bloc lead parties back across bloc members proportionally.
      */
     splitSeats(allocObj, rawWeightObj, cid) {
       const out = { ...allocObj };
       if (!allocObj || !rawWeightObj) return out;
       const keys = new Set([...Object.keys(allocObj), ...Object.keys(rawWeightObj)]);
-      const activeBlocs = this.getActive(cid, keys);
+      const activeBlocs = this.getActive(cid, keys, 'list');
       if (!activeBlocs.length) return out;
 
       activeBlocs.forEach((b) => {
@@ -277,12 +633,10 @@
 
     /**
      * Single-member constituency / district winner with pre-election joint candidates.
-     * Pools allied parties' local shares and deterministically nominates a bloc partner
-     * proportional to local vote strength.
      */
     argmax(localObj, seedIdx = 0, cid) {
       if (!localObj) return null;
-      const { votes: pooled, leadMap } = this.poolVotes(localObj, cid);
+      const { votes: pooled, leadMap } = this.poolVotes(localObj, cid, 'smc');
       const winKey = ES.util.argmax(pooled);
       if (!winKey || !leadMap[winKey]) return winKey;
       const info = leadMap[winKey];
@@ -290,7 +644,6 @@
       let tot = 0;
       members.forEach((m) => (tot += Math.max(0, +localObj[m] || 0)));
       if (tot <= 0) return info.lead;
-      // Deterministic golden-ratio roll across constituencies so partners split seats cleanly
       const roll = ((Math.abs(+seedIdx || 0) + 1) * 0.618033988749895) % 1;
       let acc = 0;
       for (const m of members) {
@@ -325,26 +678,46 @@
       const pMap = {};
       parties.forEach((p) => (pMap[p.id] = p));
 
-      hostEl.innerHTML = '';
-      const activeCount = list.filter((b) => b.enabled && b.members.filter((m) => pIds.has(m)).length >= 2).length;
+      // Live seat map from most recent hemicycle projection (if available)
+      const seatMap = {};
+      let chamberTotal = 0;
+      let chamberMaj = 0;
+      if (wsState && wsState.lastHemicycleData && wsState.countryId === c) {
+        chamberTotal = wsState.lastHemicycleData.total || 0;
+        chamberMaj = wsState.lastHemicycleData.majority || 0;
+        (wsState.lastHemicycleData.parties || []).forEach((hp) => {
+          if (hp && hp.id) seatMap[hp.id] = +hp.seats || 0;
+        });
+      }
 
-      const headRight = activeCount
-        ? el('div', { class: 'row', style: { gap: '6px' } }, [
-            el('span', { class: 'badge', text: `${activeCount} active bloc${activeCount > 1 ? 's' : ''}` }),
-            el('button', {
-              class: 'btn btn-xs',
-              text: 'Clear All',
-              onclick: () => {
-                ES.sfx.click(480);
-                this.clearAll(c);
-              },
-            }),
-          ])
-        : el('span', { class: 'badge out', text: 'Parties running separately' });
+      hostEl.innerHTML = '';
+      const dispBlocs = this.getDisplayBlocs(c, pIds);
+      const userActiveCount = list.filter((b) => b.enabled && b.members.filter((m) => pIds.has(m)).length >= 2).length;
+
+      const headRight =
+        dispBlocs.length > 0
+          ? el('div', { class: 'row', style: { gap: '6px' } }, [
+              el('span', {
+                class: 'badge',
+                text: `${dispBlocs.length} active bloc${dispBlocs.length > 1 ? 's' : ''}`,
+              }),
+              userActiveCount > 0
+                ? el('button', {
+                    class: 'btn btn-xs',
+                    type: 'button',
+                    text: 'Clear Custom',
+                    onclick: () => {
+                      ES.sfx.click(480);
+                      this.clearAll(c);
+                    },
+                  })
+                : null,
+            ])
+          : el('span', { class: 'badge out', text: 'Parties running separately' });
 
       hostEl.appendChild(
         el('header', { class: 'card-head' }, [
-          el('h3', { text: '🔗 Electoral Coalitions & Joint Blocs' }),
+          el('h3', { text: '🔗 Electoral Blocs & Pre-Election Alliances' }),
           headRight,
         ])
       );
@@ -354,11 +727,63 @@
         el('p', {
           class: 'muted small',
           style: { margin: '0 0 10px' },
-          text: 'Combine 2 or more parties into a pre-election alliance (joint list & unified constituency candidates, like blocs in France).',
+          text: 'Group 2 or more parties into an electoral bloc (joint list, constituency pact, or full alliance). Blocs are highlighted across Parliament, Results, and Coalition building while keeping member parties distinct.',
         })
       );
 
-      // 1. Country-tailored 1-click presets matching at least 2 parties in the active scenario
+      // Show native country alliances if active (e.g. France NFP/Ensemble/RN-UDR or Italy Rosatellum)
+      const nativeActive = dispBlocs.filter((b) => b.nativeMath);
+      if (nativeActive.length > 0) {
+        const natStrip = el('div', { class: 'bloc-native-strip' }, [
+          el('div', { class: 'bloc-native-head' }, [
+            el('span', { class: 'bloc-native-kicker', text: '🏛️ Official System Alliances Active' }),
+            el('span', { class: 'muted small', text: 'Highlighted in Parliament, Results & Coalition tabs' }),
+          ]),
+          el(
+            'div',
+            { class: 'bloc-native-pills' },
+            nativeActive.map((nb) => {
+              const bSeats = nb.present.reduce((a, m) => a + (seatMap[m] || 0), 0);
+              return el('span', { class: 'bloc-native-pill', style: { '--bloc-c': nb.color } }, [
+                el('span', { class: 'bloc-color-dot', style: { background: nb.color } }),
+                el('strong', { text: nb.name }),
+                el('span', {
+                  class: 'muted small',
+                  text:
+                    nb.present.map((m) => (pMap[m] ? pMap[m].short || pMap[m].name : m)).join(' + ') +
+                    (chamberTotal > 0 ? ` · ${bSeats} seats` : ''),
+                }),
+              ]);
+            })
+          ),
+        ]);
+        body.appendChild(natStrip);
+      }
+
+      // 1a. Multi-Bloc System Scenarios (1-click polarized setups)
+      const sysPresets = (COUNTRY_MULTIBLOC_SYSTEMS[c] || []).filter((sp) =>
+        sp.blocs.filter((bd) => bd.members.filter((m) => pIds.has(m)).length >= 2).length >= 2
+      );
+      if (sysPresets.length) {
+        const sysRow = el('div', { class: 'bloc-system-presets' });
+        sysPresets.forEach((sp) => {
+          sysRow.appendChild(
+            el('button', {
+              class: 'btn btn-xs bloc-sys-btn',
+              type: 'button',
+              text: sp.label,
+              title: 'Configure all competing electoral blocs in one click',
+              onclick: () => {
+                ES.sfx.fanfare();
+                this.applySystemPreset(c, sp.blocs);
+              },
+            })
+          );
+        });
+        body.appendChild(sysRow);
+      }
+
+      // 1b. Single-Bloc 1-Click Presets
       const presets = (COUNTRY_BLOC_PRESETS[c] || [])
         .map((pr) => ({ ...pr, validMembers: pr.members.filter((m) => pIds.has(m)) }))
         .filter((pr) => pr.validMembers.length >= 2);
@@ -376,7 +801,7 @@
             el('button', {
               class: 'btn btn-xs' + (isOn ? ' active' : ''),
               type: 'button',
-              text: '+ ' + pr.name,
+              text: (isOn ? '✓ ' : '+ ') + pr.name,
               onclick: () => {
                 ES.sfx.click(580);
                 if (isOn) {
@@ -387,7 +812,10 @@
                   );
                   if (found) this.removeBloc(c, found.id);
                 } else {
-                  this.addBloc(c, pr.name, pr.validMembers, pr.discipline);
+                  this.addBloc(c, pr.name, pr.validMembers, pr.discipline, {
+                    color: pr.color,
+                    mode: pr.mode || 'full',
+                  });
                 }
               },
             })
@@ -396,14 +824,21 @@
         body.appendChild(prRow);
       }
 
-      // 2. Active Blocs list
+      // 2. Active Custom Blocs list with color picker, editable name, strategy mode, add/remove party & live seats
+      const claimedUserIds = new Set();
+      list.forEach((b) => b.members.forEach((m) => claimedUserIds.add(m)));
+
       if (list.length > 0) {
         const activeWrap = el('div', { class: 'bloc-active-list' });
-        list.forEach((b) => {
+        list.forEach((b, bIdx) => {
+          if (!b.color) b.color = BLOC_COLORS[bIdx % BLOC_COLORS.length];
+          if (!b.mode) b.mode = 'full';
+
           const valid = b.members.filter((m) => pIds.has(m));
           if (valid.length < 2) return;
           const rawCombined = valid.reduce((acc, m) => acc + (+values[m] || 0), 0);
           const effCombined = valid.reduce((acc, m, idx) => acc + (+values[m] || 0) * (idx === 0 ? 1 : b.discipline), 0);
+          const blocSeats = valid.reduce((acc, m) => acc + (seatMap[m] || 0), 0);
           const discLabel = el('span', { class: 'bloc-disc-val', text: `${Math.round(b.discipline * 100)}%` });
 
           const discSlider = el('input', {
@@ -412,63 +847,199 @@
             max: 100,
             step: 1,
             value: Math.round(b.discipline * 100),
-            style: { '--c': (pMap[valid[0]] && pMap[valid[0]].color) || 'var(--accent)' },
+            style: { '--c': b.color },
             oninput: (e) => {
               b.discipline = (+e.target.value || 95) / 100;
               discLabel.textContent = `${Math.round(b.discipline * 100)}%`;
               if (typeof ctx.onChange === 'function') ctx.onChange();
             },
+            onchange: () => this.renderCard(c),
           });
 
-          activeWrap.appendChild(
-            el('div', { class: 'bloc-item' + (b.enabled ? '' : ' off') }, [
-              el('div', { class: 'bloc-item-top' }, [
-                el('label', { class: 'check bloc-item-title' }, [
-                  el('input', {
-                    type: 'checkbox',
-                    checked: b.enabled,
-                    onchange: (e) => {
-                      b.enabled = e.target.checked;
+          // Editable bloc title
+          const titleInput = el('input', {
+            type: 'text',
+            class: 'bloc-title-input',
+            value: b.name,
+            'aria-label': 'Bloc name',
+            title: 'Click to rename electoral bloc',
+            onchange: (e) => {
+              const v = e.target.value.trim();
+              if (v) {
+                b.name = v;
+                this.notify(c);
+              } else {
+                e.target.value = b.name;
+              }
+            },
+          });
+
+          // Compact color swatches popover/strip
+          const swatchStrip = el(
+            'div',
+            { class: 'bloc-swatches', title: 'Bloc highlight color' },
+            BLOC_COLORS.map((col) =>
+              el('button', {
+                type: 'button',
+                class: 'bloc-swatch-btn' + (b.color.toLowerCase() === col.toLowerCase() ? ' active' : ''),
+                style: { background: col },
+                'aria-label': `Set bloc color ${col}`,
+                onclick: () => {
+                  ES.sfx.click(560);
+                  b.color = col;
+                  this.notify(c);
+                },
+              })
+            )
+          );
+
+          // Pact strategy mode select
+          const modeSelect = el(
+            'select',
+            {
+              class: 'bloc-mode-select',
+              'aria-label': 'Electoral pact strategy',
+              onchange: (e) => {
+                ES.sfx.click(520);
+                b.mode = e.target.value;
+                this.notify(c);
+              },
+            },
+            BLOC_MODES.map((mo) => {
+              const opt = el('option', { value: mo.value, text: mo.label });
+              if (mo.value === b.mode) opt.selected = true;
+              return opt;
+            })
+          );
+
+          // Member pills with inline remove button (when >= 3 members) + "+ Add party" dropdown
+          const memberNodes = valid.map((m) => {
+            const mp = pMap[m];
+            const mSeats = chamberTotal > 0 ? ` · ${seatMap[m] || 0}s` : '';
+            return el('span', { class: 'bloc-member-pill', style: { '--p-c': mp.color } }, [
+              ES.partyLogo(mp, { size: 'sm', countryId: c }),
+              el('span', { text: `${mp.short || mp.name} (${fmt(values[m] || 0, 1)}%${mSeats})` }),
+              valid.length > 2
+                ? el('button', {
+                    type: 'button',
+                    class: 'bloc-member-rm',
+                    text: '×',
+                    title: `Remove ${mp.short || mp.name} from bloc`,
+                    onclick: () => {
+                      ES.sfx.click(460);
+                      b.members = b.members.filter((id) => id !== m);
                       this.notify(c);
                     },
-                  }),
-                  el('span', { text: b.name }),
+                  })
+                : null,
+            ]);
+          });
+
+          const unalignedForAdd = parties.filter(
+            (p) =>
+              p.id &&
+              p.id !== 'IND' &&
+              p.id !== 'other' &&
+              p.id !== 'NI' &&
+              p.id !== 'speaker' &&
+              !valid.includes(p.id)
+          );
+          if (unalignedForAdd.length > 0) {
+            const addSel = el(
+              'select',
+              {
+                class: 'bloc-add-member-select',
+                'aria-label': 'Add party to bloc',
+                onchange: (e) => {
+                  const newId = e.target.value;
+                  if (!newId) return;
+                  ES.sfx.click(600);
+                  // Remove from any other bloc first
+                  list.forEach((ob) => {
+                    if (ob.id !== b.id) ob.members = ob.members.filter((id) => id !== newId);
+                  });
+                  for (let i = list.length - 1; i >= 0; i--) {
+                    if (list[i].id !== b.id && list[i].members.length < 2) list.splice(i, 1);
+                  }
+                  if (!b.members.includes(newId)) b.members.push(newId);
+                  this.notify(c);
+                },
+              },
+              [
+                el('option', { value: '', text: '+ Add party…' }),
+                ...unalignedForAdd.map((up) =>
+                  el('option', {
+                    value: up.id,
+                    text: `${up.short || up.name} (${fmt(values[up.id] || 0, 1)}%)`,
+                  })
+                ),
+              ]
+            );
+            memberNodes.push(addSel);
+          }
+
+          const hasMaj = chamberMaj > 0 && blocSeats >= chamberMaj;
+
+          activeWrap.appendChild(
+            el(
+              'div',
+              {
+                class: 'bloc-item' + (b.enabled ? '' : ' off'),
+                style: { '--bloc-c': b.color },
+              },
+              [
+                el('div', { class: 'bloc-item-top' }, [
+                  el('div', { class: 'bloc-item-title-wrap' }, [
+                    el('input', {
+                      type: 'checkbox',
+                      checked: b.enabled,
+                      title: 'Enable or pause electoral bloc',
+                      onchange: (e) => {
+                        b.enabled = e.target.checked;
+                        this.notify(c);
+                      },
+                    }),
+                    el('span', { class: 'bloc-color-dot', style: { background: b.color } }),
+                    titleInput,
+                  ]),
+                  el('div', { class: 'row', style: { gap: '6px' } }, [
+                    el('span', {
+                      class: 'bloc-pct-pill',
+                      style: { '--bloc-c': b.color },
+                      title: `Raw sum: ${fmt(rawCombined, 1)}% · Effective disciplined vote: ${fmt(effCombined, 1)}%`,
+                      text: `${fmt(effCombined, 1)}% vote`,
+                    }),
+                    chamberTotal > 0
+                      ? el('span', {
+                          class: 'bloc-seat-pill' + (hasMaj ? ' is-maj' : ''),
+                          style: { background: b.color, color: textOn(b.color) },
+                          text: `${blocSeats} seats${hasMaj ? ' ★' : ''}`,
+                          title: hasMaj
+                            ? `Bloc holds a parliamentary majority (${blocSeats} / ${chamberTotal})`
+                            : `${blocSeats} of ${chamberTotal} projected seats`,
+                        })
+                      : null,
+                    el('button', {
+                      class: 'btn btn-xs btn-icon',
+                      type: 'button',
+                      text: '✕',
+                      title: 'Dissolve electoral bloc',
+                      onclick: () => {
+                        ES.sfx.click(480);
+                        this.removeBloc(c, b.id);
+                      },
+                    }),
+                  ]),
                 ]),
-                el('div', { class: 'row', style: { gap: '6px' } }, [
-                  el('span', {
-                    class: 'bloc-pct-pill',
-                    title: `Raw sum: ${fmt(rawCombined, 1)}% · Effective disciplined vote: ${fmt(effCombined, 1)}%`,
-                    text: `${fmt(effCombined, 1)}% joint`,
-                  }),
-                  el('button', {
-                    class: 'btn btn-xs btn-icon',
-                    type: 'button',
-                    text: '✕',
-                    title: 'Dissolve electoral bloc',
-                    onclick: () => {
-                      ES.sfx.click(480);
-                      this.removeBloc(c, b.id);
-                    },
-                  }),
+                el('div', { class: 'bloc-meta-bar' }, [modeSelect, swatchStrip]),
+                el('div', { class: 'bloc-members-row' }, memberNodes),
+                el('div', { class: 'bloc-disc-row' }, [
+                  el('span', { class: 'muted small', text: 'Voter transfer discipline:' }),
+                  discSlider,
+                  discLabel,
                 ]),
-              ]),
-              el(
-                'div',
-                { class: 'bloc-members-row' },
-                valid.map((m) => {
-                  const mp = pMap[m];
-                  return el('span', { class: 'bloc-member-pill' }, [
-                    ES.partyLogo(mp, { size: 'sm', countryId: c }),
-                    el('span', { text: `${mp.short || mp.name} (${fmt(values[m] || 0, 1)}%)` }),
-                  ]);
-                })
-              ),
-              el('div', { class: 'bloc-disc-row' }, [
-                el('span', { class: 'muted small', text: 'Voter transfer discipline:' }),
-                discSlider,
-                discLabel,
-              ]),
-            ])
+              ]
+            )
           );
         });
         body.appendChild(activeWrap);
@@ -476,39 +1047,80 @@
 
       // 3. Interactive Custom Bloc Builder (pick 2+ parties -> Form Electoral Bloc)
       const selected = new Set();
-      const customBox = el('details', { class: 'bloc-custom-details' });
+      let chosenCustomColor = pickNextBlocColor(list);
+      let chosenCustomMode = 'full';
+
+      const customBox = el('details', { class: 'bloc-custom-details', open: list.length === 0 && nativeActive.length === 0 });
       customBox.appendChild(
-        el('summary', { class: 'bloc-custom-summary', text: '➕ Create a Custom Multi-Party Electoral Coalition' })
+        el('summary', { class: 'bloc-custom-summary', text: '➕ Create a Custom Multi-Party Electoral Bloc' })
       );
       const customInner = el('div', { class: 'bloc-custom-inner' });
       const chipsWrap = el('div', { class: 'bloc-party-picker' });
       const nameInput = el('input', {
         type: 'text',
         class: 'codex-input',
-        placeholder: 'Alliance name (optional, e.g. United Reform Bloc)',
+        placeholder: 'Bloc name (optional, e.g. United Reform Bloc)',
         style: { flex: '1', minWidth: '180px' },
       });
+      const customModeSel = el(
+        'select',
+        {
+          class: 'bloc-mode-select',
+          'aria-label': 'New bloc strategy',
+          onchange: (e) => {
+            chosenCustomMode = e.target.value;
+          },
+        },
+        BLOC_MODES.map((mo) => el('option', { value: mo.value, text: mo.short + ' — ' + mo.label.split(' (')[0] }))
+      );
+
+      const customSwatches = el(
+        'div',
+        { class: 'bloc-swatches' },
+        BLOC_COLORS.map((col) => {
+          const sb = el('button', {
+            type: 'button',
+            class: 'bloc-swatch-btn' + (col.toLowerCase() === chosenCustomColor.toLowerCase() ? ' active' : ''),
+            style: { background: col },
+            'aria-label': `Pick color ${col}`,
+            onclick: () => {
+              chosenCustomColor = col;
+              customSwatches.querySelectorAll('.bloc-swatch-btn').forEach((x) => x.classList.remove('active'));
+              sb.classList.add('active');
+            },
+          });
+          return sb;
+        })
+      );
+
       const createBtn = el('button', {
         class: 'btn btn-primary btn-xs',
         type: 'button',
-        text: 'Form Electoral Bloc (0 selected)',
+        text: 'Select at least 2 parties (0/2)',
         disabled: true,
       });
 
       function syncBtn() {
-        createBtn.textContent =
-          selected.size >= 2 ? `Form Electoral Bloc (${selected.size} parties)` : `Select at least 2 parties (${selected.size}/2)`;
-        createBtn.disabled = selected.size < 2;
+        if (selected.size >= 2) {
+          const sumPct = Array.from(selected).reduce((a, id) => a + (+values[id] || 0), 0);
+          createBtn.textContent = `Form Electoral Bloc (${selected.size} parties · ${fmt(sumPct, 1)}%)`;
+          createBtn.disabled = false;
+        } else {
+          createBtn.textContent = `Select at least 2 parties (${selected.size}/2)`;
+          createBtn.disabled = true;
+        }
       }
 
       parties.forEach((p) => {
         if (!p.id || p.id === 'IND' || p.id === 'other' || p.id === 'NI' || p.id === 'speaker') return;
+        const inExisting = this.getDisplayBlocForParty(p.id, c);
         const chip = el(
           'button',
           {
             type: 'button',
-            class: 'bloc-pick-chip',
-            style: { '--c': p.color },
+            class: 'bloc-pick-chip' + (inExisting ? ' has-bloc' : ''),
+            style: { '--c': p.color, '--bloc-c': inExisting ? inExisting.color : p.color },
+            title: inExisting ? `Currently in ${inExisting.name}` : `Add ${p.name}`,
             onclick: () => {
               ES.sfx.click(540);
               if (selected.has(p.id)) selected.delete(p.id);
@@ -517,7 +1129,11 @@
               syncBtn();
             },
           },
-          [ES.partyLogo(p, { size: 'sm', countryId: c }), el('span', { text: p.short || p.name })]
+          [
+            ES.partyLogo(p, { size: 'sm', countryId: c }),
+            el('span', { text: p.short || p.name }),
+            el('span', { class: 'muted small', text: `${fmt(values[p.id] || 0, 1)}%` }),
+          ]
         );
         chipsWrap.appendChild(chip);
       });
@@ -525,11 +1141,22 @@
       createBtn.addEventListener('click', () => {
         if (selected.size < 2) return;
         ES.sfx.fanfare();
-        this.addBloc(c, nameInput.value, Array.from(selected), 0.95);
+        this.addBloc(c, nameInput.value, Array.from(selected), 0.95, {
+          color: chosenCustomColor,
+          mode: chosenCustomMode,
+        });
       });
 
       customInner.appendChild(chipsWrap);
-      customInner.appendChild(el('div', { class: 'row', style: { gap: '8px', marginTop: '8px' } }, [nameInput, createBtn]));
+      customInner.appendChild(
+        el('div', { class: 'row', style: { gap: '8px', marginTop: '10px', justifyContent: 'space-between' } }, [
+          customModeSel,
+          customSwatches,
+        ])
+      );
+      customInner.appendChild(
+        el('div', { class: 'row', style: { gap: '8px', marginTop: '8px' } }, [nameInput, createBtn])
+      );
       customBox.appendChild(customInner);
       body.appendChild(customBox);
 
@@ -1053,14 +1680,24 @@
   });
 
   /* --------------------------------------------------------------------- */
-  /* 3. Structured Results Table Model (Fixes clipping & visual clutter)   */
+  /* 3. Structured Results & Extended Electoral Bloc Results Model         */
   /* --------------------------------------------------------------------- */
+  let resultsGroupingMode = 'grouped'; // 'grouped' | 'ranked'
+
   function extractNumeric(val) {
     if (typeof val === 'number') return val;
     if (val === undefined || val === null) return 0;
     const stripped = String(val).replace(/<[^>]*>/g, ' ').trim();
     const m = stripped.match(/-?\d+(\.\d+)?/);
     return m ? parseFloat(m[0]) : 0;
+  }
+
+  function modeShortLabel(bloc) {
+    if (!bloc) return '';
+    if (bloc.nativeMath) return 'Official Alliance';
+    if (bloc.mode === 'smc') return 'District Pact';
+    if (bloc.mode === 'list') return 'Joint List';
+    return 'Joint Pact';
   }
 
   ES.renderStructuredResults = function (rows, opts = {}) {
@@ -1073,17 +1710,77 @@
 
     // Determine primary seat & vote totals for visual bars & KPI cards
     const hasVotes = cols.some((c) => c.key === 'votes' || /vote|%|pct|r1/i.test(c.label));
-    const seatCol = cols.find((c) => c.key === 'seats' || /seat|deput|mep|mp|senat|rep|del|knesset|mandat/i.test(c.label));
+    const seatCol = cols.find((c) => c.key === 'seats' || /seat|deput|mep|mp|senat|rep|del|knesset|mandat|electoral votes/i.test(c.label));
     const voteCol = cols.find((c) => c.key === 'votes' || /vote|%|list %|r1|ballot/i.test(c.label));
 
     const seatNums = rows.map((r) => (seatCol ? extractNumeric(r[seatCol.key]) : extractNumeric(r.seats)));
     const voteNums = rows.map((r) => (voteCol ? extractNumeric(r[voteCol.key]) : extractNumeric(r.votes)));
     const totalSeatsSum = seatNums.reduce((a, b) => a + Math.max(0, b), 0);
+    const totalVotesSum = voteNums.reduce((a, b) => a + Math.max(0, b), 0);
     const maxSeats = Math.max(1, ...seatNums);
     const maxVotes = Math.max(1, ...voteNums);
     const partiesWithSeats = seatCol ? seatNums.filter((n) => n > 0).length : rows.filter((r) => !r.dim).length;
+    const majThreshold = seatCol && totalSeatsSum > 0 ? Math.floor(totalSeatsSum / 2) + 1 : 0;
 
-    // 1. KPI Summary Strip above table
+    // Resolve each row's active Electoral Bloc (supports both custom & native blocs, even when row.id was omitted)
+    const rowMeta = rows.map((r, idx) => {
+      const ideo = ES.getIdeology(r);
+      const pid = blocs.resolvePartyId(r, cid) || (ideo && ideo.id) || null;
+      const memberBloc = blocs.getDisplayBlocForParty(pid || r, cid);
+      return {
+        r,
+        idx,
+        pid,
+        ideo,
+        seats: Math.max(0, seatNums[idx] || 0),
+        votes: Math.max(0, voteNums[idx] || 0),
+        bloc: memberBloc,
+      };
+    });
+
+    // Aggregate Extended Bloc Summaries
+    const blocBucketMap = new Map();
+    const unalignedItems = [];
+    rowMeta.forEach((item) => {
+      if (item.bloc) {
+        if (!blocBucketMap.has(item.bloc.id)) {
+          blocBucketMap.set(item.bloc.id, {
+            bloc: item.bloc,
+            items: [],
+            combinedSeats: 0,
+            combinedVotes: 0,
+          });
+        }
+        const bEntry = blocBucketMap.get(item.bloc.id);
+        bEntry.items.push(item);
+        bEntry.combinedSeats += item.seats;
+        bEntry.combinedVotes += item.votes;
+      } else {
+        unalignedItems.push(item);
+      }
+    });
+
+    const blocSummaries = Array.from(blocBucketMap.values())
+      .filter((bs) => bs.items.length >= 2 || (bs.items.length === 1 && bs.bloc.members.length >= 2))
+      .map((bs) => {
+        bs.items.sort((a, b) => b.seats - a.seats || b.votes - a.votes);
+        const scored = bs.items.filter((x) => x.ideo && typeof x.ideo.score === 'number');
+        let avgScore = null;
+        let span = 0;
+        if (scored.length > 0) {
+          const weights = scored.map((x) => (bs.combinedSeats > 0 ? Math.max(0.2, x.seats) : Math.max(0.2, x.votes || 1)));
+          const wTot = weights.reduce((a, b) => a + b, 0);
+          avgScore = wTot > 0 ? scored.reduce((a, x, i) => a + x.ideo.score * weights[i], 0) / wTot : scored[0].ideo.score;
+          const scVals = scored.map((x) => +x.ideo.score);
+          span = Math.max(...scVals) - Math.min(...scVals);
+        }
+        return { ...bs, avgScore, span };
+      })
+      .sort((a, b) => b.combinedSeats - a.combinedSeats || b.combinedVotes - a.combinedVotes);
+
+    const hasActiveBlocs = blocSummaries.length > 0;
+
+    // 1. KPI Summary Strip above tables
     if (rows.length >= 2 && opts.compact !== true) {
       const rankedIdx = rows
         .map((r, i) => ({ r, i, s: seatCol ? seatNums[i] : voteNums[i], v: voteNums[i] }))
@@ -1101,7 +1798,7 @@
             : '';
         kpis.appendChild(
           el('div', { class: 'results-kpi', style: { '--c': top.r.color || 'var(--accent)' } }, [
-            el('div', { class: 'results-kpi-lbl', text: '1st Place / Leading' }),
+            el('div', { class: 'results-kpi-lbl', text: '1st Party / Candidate' }),
             el('div', { class: 'results-kpi-main' }, [
               ES.partyLogo(top.r, { size: 'sm', countryId: cid }),
               el('span', { text: top.r.short || top.r.name }),
@@ -1111,7 +1808,24 @@
         );
       }
 
-      if (top && second) {
+      if (hasActiveBlocs) {
+        const topBloc = blocSummaries[0];
+        const blocMaj = majThreshold > 0 && topBloc.combinedSeats >= majThreshold;
+        const bSub =
+          seatCol && totalSeatsSum > 0
+            ? `${Math.round(topBloc.combinedSeats)} seats (${fmt((topBloc.combinedSeats / totalSeatsSum) * 100, 1)}%)${hasVotes ? ` · ${fmt(topBloc.combinedVotes, 1)}% vote` : ''}${blocMaj ? ' · ★ Majority' : ''}`
+            : `${fmt(topBloc.combinedVotes, 1)}% combined vote · ${topBloc.items.length} parties`;
+        kpis.appendChild(
+          el('div', { class: 'results-kpi results-kpi-bloc', style: { '--bloc-c': topBloc.bloc.color } }, [
+            el('div', { class: 'results-kpi-lbl', text: `1st Electoral Bloc (${blocSummaries.length} active)` }),
+            el('div', { class: 'results-kpi-main' }, [
+              el('span', { class: 'bloc-color-dot', style: { background: topBloc.bloc.color } }),
+              el('span', { text: topBloc.bloc.name }),
+            ]),
+            el('div', { class: 'results-kpi-sub muted', text: bSub }),
+          ])
+        );
+      } else if (top && second) {
         const leadVal = seatCol && totalSeatsSum > 0 ? `+${Math.round(top.s - second.s)} seats` : `+${fmt(top.v - second.v, 1)} pts`;
         kpis.appendChild(
           el('div', { class: 'results-kpi' }, [
@@ -1123,12 +1837,11 @@
       }
 
       if (seatCol && totalSeatsSum > 0) {
-        const maj = Math.floor(totalSeatsSum / 2) + 1;
         kpis.appendChild(
           el('div', { class: 'results-kpi' }, [
             el('div', { class: 'results-kpi-lbl', text: 'Chamber & Majority' }),
             el('div', { class: 'results-kpi-val', text: `${Math.round(totalSeatsSum)} seats` }),
-            el('div', { class: 'results-kpi-sub muted', text: `${maj} needed for majority · ${partiesWithSeats} winning seats` }),
+            el('div', { class: 'results-kpi-sub muted', text: `${majThreshold} needed for majority · ${partiesWithSeats} winning seats` }),
           ])
         );
       } else {
@@ -1141,22 +1854,371 @@
         );
       }
 
-      const activeBlocs = blocs.getList(cid).filter((b) => b.enabled && b.members.length >= 2);
-      if (activeBlocs.length > 0) {
-        kpis.appendChild(
-          el('div', { class: 'results-kpi' }, [
-            el('div', { class: 'results-kpi-lbl', text: 'Electoral Coalitions' }),
-            el('div', { class: 'results-kpi-val', text: `${activeBlocs.length} active bloc${activeBlocs.length > 1 ? 's' : ''}` }),
-            el('div', { class: 'results-kpi-sub muted', text: activeBlocs.map((b) => b.name).join(' · ') }),
-          ])
-        );
-      }
-
       outer.appendChild(kpis);
     }
 
-    // 2. Scroll-safe, cleanly structured multi-column table
     const hasAnyIdeology = rows.some((r) => !!ES.getIdeology(r));
+
+    // 2. Extended Electoral Bloc Results Section (when >= 1 bloc is active)
+    if (opts.compact !== true) {
+      if (hasActiveBlocs) {
+        const blocPanel = el('div', { class: 'bloc-results-panel' });
+        const unalignedSeats = unalignedItems.reduce((a, x) => a + x.seats, 0);
+        const unalignedVotes = unalignedItems.reduce((a, x) => a + x.votes, 0);
+        const useSeatsMetric = !!(seatCol && totalSeatsSum > 0);
+        const totalMetric = useSeatsMetric ? totalSeatsSum : Math.max(1, totalVotesSum || 100);
+        const maxBlocMetric = Math.max(
+          1,
+          ...blocSummaries.map((b) => (useSeatsMetric ? b.combinedSeats : b.combinedVotes)),
+          useSeatsMetric ? unalignedSeats : unalignedVotes
+        );
+
+        blocPanel.appendChild(
+          el('div', { class: 'bloc-results-head' }, [
+            el('div', { class: 'bloc-results-title' }, [
+              el('span', { class: 'bloc-results-icon', text: '🔗' }),
+              el('div', {}, [
+                el('h4', { text: 'Extended Electoral Bloc Results' }),
+                el('p', {
+                  class: 'muted small',
+                  text: useSeatsMetric
+                    ? `Combined bloc seats, vote share & internal party balance (${majThreshold} seats for majority)`
+                    : 'Combined electoral bloc vote shares & internal party balance',
+                }),
+              ]),
+            ]),
+            el('div', { class: 'row', style: { gap: '8px' } }, [
+              el('span', {
+                class: 'badge',
+                text: `${blocSummaries.length} Electoral Bloc${blocSummaries.length > 1 ? 's' : ''}`,
+              }),
+              el('button', {
+                type: 'button',
+                class: 'btn btn-xs',
+                text: '✎ Edit Blocs →',
+                onclick: () => ES.workspace && ES.workspace.setTab('sim'),
+              }),
+            ]),
+          ])
+        );
+
+        // Visual Stacked Bloc Comparison Bar
+        const compWrap = el('div', { class: 'bloc-comp-wrap' });
+        const compBar = el('div', { class: 'bloc-comp-bar' });
+        blocSummaries.forEach((bs) => {
+          const val = useSeatsMetric ? bs.combinedSeats : bs.combinedVotes;
+          if (val <= 0) return;
+          const pctW = (val / totalMetric) * 100;
+          const labelTxt =
+            pctW >= 11
+              ? `${bs.bloc.name.split(' (')[0]} · ${useSeatsMetric ? Math.round(val) : fmt(val, 1) + '%'}`
+              : pctW >= 5.5
+              ? `${useSeatsMetric ? Math.round(val) : fmt(val, 0) + '%'}`
+              : '';
+          compBar.appendChild(
+            el(
+              'div',
+              {
+                class: 'bloc-comp-seg',
+                style: {
+                  width: `${pctW.toFixed(2)}%`,
+                  background: bs.bloc.color,
+                  color: textOn(bs.bloc.color),
+                },
+                title: `${bs.bloc.name}: ${useSeatsMetric ? `${Math.round(bs.combinedSeats)} seats (${fmt(pctW, 1)}%)` : `${fmt(bs.combinedVotes, 1)}%`}`,
+              },
+              labelTxt ? [el('span', { text: labelTxt })] : []
+            )
+          );
+        });
+        const unalignedMetric = useSeatsMetric ? unalignedSeats : unalignedVotes;
+        if (unalignedMetric > 0) {
+          const uPct = (unalignedMetric / totalMetric) * 100;
+          compBar.appendChild(
+            el(
+              'div',
+              {
+                class: 'bloc-comp-seg is-unaligned',
+                style: { width: `${uPct.toFixed(2)}%` },
+                title: `Unaligned / Separate Parties: ${useSeatsMetric ? `${Math.round(unalignedSeats)} seats (${fmt(uPct, 1)}%)` : `${fmt(unalignedVotes, 1)}%`}`,
+              },
+              uPct >= 10
+                ? [el('span', { text: `Unaligned · ${useSeatsMetric ? Math.round(unalignedSeats) : fmt(unalignedVotes, 1) + '%'}` })]
+                : []
+            )
+          );
+        }
+        const majLinePct = useSeatsMetric ? (majThreshold / totalSeatsSum) * 100 : 50;
+        compBar.appendChild(
+          el('div', {
+            class: 'majline',
+            style: { left: `${Math.min(100, majLinePct).toFixed(2)}%` },
+            title: useSeatsMetric ? `Majority: ${majThreshold} seats` : '50% Majority mark',
+          })
+        );
+        compWrap.appendChild(compBar);
+        blocPanel.appendChild(compWrap);
+
+        // Structured Bloc Breakdown Table
+        const bTableWrap = el('div', { class: 'results-table-wrap bloc-table-wrap' });
+        const bt = el('table', { class: 'results results-structured bloc-results-table' });
+        const bHead = [el('th', { class: 'col-party', text: 'Electoral Bloc & Member Parties' })];
+        if (hasAnyIdeology) bHead.push(el('th', { class: 'col-ideo', text: 'Bloc Orientation' }));
+        if (hasVotes) bHead.push(el('th', { class: 'num', text: 'Combined Vote' }));
+        if (seatCol) bHead.push(el('th', { class: 'num', text: 'Combined Seats' }));
+        bHead.push(el('th', { class: 'col-split', text: 'Internal Party Balance' }));
+        bt.appendChild(el('thead', {}, el('tr', {}, bHead)));
+
+        const bTbody = el('tbody');
+        blocSummaries.forEach((bs, bRank) => {
+          const isMajBloc = majThreshold > 0 && bs.combinedSeats >= majThreshold;
+          const seatShare = totalSeatsSum > 0 ? (bs.combinedSeats / totalSeatsSum) * 100 : 0;
+          const blocMetric = useSeatsMetric ? bs.combinedSeats : bs.combinedVotes;
+          const barPct = Math.max(0, Math.min(100, (blocMetric / maxBlocMetric) * 100));
+
+          const memberPills = el(
+            'div',
+            { class: 'bloc-res-members' },
+            bs.items.map((item) => {
+              const valStr =
+                seatCol && totalSeatsSum > 0
+                  ? `${Math.round(item.seats)}`
+                  : hasVotes
+                  ? `${fmt(item.votes, 1)}%`
+                  : '';
+              return el(
+                'span',
+                {
+                  class: 'bloc-res-member-chip' + (item.r.dim ? ' dim' : ''),
+                  style: { '--p-c': item.r.color || '#64748b' },
+                  title: `${item.r.name}: ${seatCol ? `${Math.round(item.seats)} seats` : ''}${hasVotes ? ` (${fmt(item.votes, 1)}%)` : ''}`,
+                },
+                [
+                  ES.partyLogo(item.r, { size: 'sm', countryId: cid }),
+                  el('span', { text: item.r.short || item.r.name }),
+                  valStr
+                    ? el('strong', {
+                        class: 'bloc-res-member-val',
+                        style: { background: item.r.color || '#64748b', color: textOn(item.r.color || '#64748b') },
+                        text: valStr,
+                      })
+                    : null,
+                ]
+              );
+            })
+          );
+
+          const cells = [
+            el('td', { class: 'col-party' }, [
+              el('div', { class: 'bloc-res-title-row' }, [
+                el('span', { class: 'bloc-color-bar', style: { background: bs.bloc.color } }),
+                el('span', { class: 'rname', text: bs.bloc.name }),
+                el('span', { class: 'bloc-mode-pill', text: modeShortLabel(bs.bloc) }),
+                isMajBloc
+                  ? el('span', { class: 'bloc-status-pill is-maj', text: '★ Majority Bloc' })
+                  : bRank === 0
+                  ? el('span', { class: 'bloc-status-pill is-lead', style: { '--bloc-c': bs.bloc.color }, text: '1st Bloc' })
+                  : null,
+              ]),
+              memberPills,
+            ]),
+          ];
+
+          if (hasAnyIdeology) {
+            const fakeIdeo =
+              bs.avgScore !== null && ES.scoreToLabel
+                ? { pos: ES.scoreToLabel(bs.avgScore), score: bs.avgScore }
+                : null;
+            cells.push(
+              el('td', { class: 'col-ideo' }, [
+                fakeIdeo && ES.ideologyBadge
+                  ? ES.ideologyBadge(fakeIdeo)
+                  : el('span', { class: 'muted small', text: '—' }),
+                bs.avgScore !== null
+                  ? el('div', {
+                      class: 'res-ideo-tags',
+                      text: `${bs.items.length} allied parties · Ideological span ${bs.span.toFixed(1)}`,
+                    })
+                  : null,
+              ])
+            );
+          }
+
+          if (hasVotes) {
+            const vPctBar = Math.max(0, Math.min(100, (bs.combinedVotes / Math.max(1, totalVotesSum || 100)) * 100));
+            cells.push(
+              el('td', { class: 'num' }, [
+                el('div', { class: 'res-num-val', html: `<b>${fmt(bs.combinedVotes, 1)}%</b>` }),
+                !seatCol && vPctBar > 0
+                  ? el('div', { class: 'res-micro-bar' }, [
+                      el('div', { style: { width: `${vPctBar.toFixed(1)}%`, background: bs.bloc.color } }),
+                    ])
+                  : null,
+              ])
+            );
+          }
+
+          if (seatCol) {
+            cells.push(
+              el('td', { class: 'num' }, [
+                el('div', {
+                  class: 'res-num-val',
+                  html: `<b>${Math.round(bs.combinedSeats)}</b> <span class="muted small">(${fmt(seatShare, 1)}%)</span>`,
+                }),
+                barPct > 0
+                  ? el('div', { class: 'res-micro-bar' }, [
+                      el('div', { style: { width: `${barPct.toFixed(1)}%`, background: bs.bloc.color } }),
+                    ])
+                  : null,
+              ])
+            );
+          }
+
+          // Internal party split bar
+          const splitDenom = useSeatsMetric
+            ? bs.combinedSeats || bs.combinedVotes || bs.items.length
+            : bs.combinedVotes || bs.items.length;
+          const splitBar = el('div', { class: 'bloc-split-bar' });
+          bs.items.forEach((item) => {
+            const rawW =
+              useSeatsMetric && bs.combinedSeats > 0
+                ? item.seats
+                : bs.combinedVotes > 0
+                ? item.votes
+                : 1;
+            if (rawW <= 0) return;
+            const wPct = (rawW / Math.max(0.001, splitDenom)) * 100;
+            splitBar.appendChild(
+              el('div', {
+                class: 'bloc-split-seg',
+                style: { width: `${wPct.toFixed(1)}%`, background: item.r.color || '#64748b' },
+                title: `${item.r.short || item.r.name}: ${fmt(wPct, 1)}% of bloc`,
+              })
+            );
+          });
+          const leadItem = bs.items[0];
+          const leadShare =
+            leadItem && splitDenom > 0
+              ? ((useSeatsMetric && bs.combinedSeats > 0 ? leadItem.seats : leadItem.votes || 1) / splitDenom) * 100
+              : 0;
+
+          cells.push(
+            el('td', { class: 'col-split' }, [
+              splitBar,
+              leadItem
+                ? el('div', {
+                    class: 'muted small bloc-split-caption',
+                    text: `Led by ${leadItem.r.short || leadItem.r.name} (${fmt(leadShare, 0)}% of bloc)`,
+                  })
+                : null,
+            ])
+          );
+
+          bTbody.appendChild(
+            el('tr', { class: 'bloc-summary-row', style: { '--bloc-c': bs.bloc.color } }, cells)
+          );
+        });
+
+        // Unaligned summary row (when non-bloc parties exist with votes or seats)
+        if (unalignedItems.length > 0 && (unalignedSeats > 0 || unalignedVotes > 0)) {
+          const uSeatShare = totalSeatsSum > 0 ? (unalignedSeats / totalSeatsSum) * 100 : 0;
+          const uBarPct = Math.max(0, Math.min(100, (unalignedMetric / maxBlocMetric) * 100));
+          const uActive = unalignedItems.filter((x) => !x.r.dim || x.seats > 0 || x.votes >= 1).slice(0, 6);
+          const uCells = [
+            el('td', { class: 'col-party' }, [
+              el('div', { class: 'bloc-res-title-row' }, [
+                el('span', { class: 'bloc-color-bar is-unaligned' }),
+                el('span', { class: 'rname muted', text: 'Unaligned / Running Separately' }),
+                el('span', {
+                  class: 'bloc-mode-pill',
+                  text: `${unalignedItems.length} ${unalignedItems.length === 1 ? 'party' : 'parties'}`,
+                }),
+              ]),
+              uActive.length
+                ? el(
+                    'div',
+                    { class: 'bloc-res-members' },
+                    uActive.map((item) =>
+                      el('span', { class: 'bloc-res-member-chip', style: { '--p-c': item.r.color || '#64748b' } }, [
+                        ES.partyLogo(item.r, { size: 'sm', countryId: cid }),
+                        el('span', { text: item.r.short || item.r.name }),
+                      ])
+                    )
+                  )
+                : null,
+            ]),
+          ];
+          if (hasAnyIdeology) {
+            uCells.push(el('td', { class: 'col-ideo' }, [el('span', { class: 'muted small', text: 'Non-allied lists' })]));
+          }
+          if (hasVotes) {
+            uCells.push(
+              el('td', { class: 'num' }, [
+                el('div', { class: 'res-num-val muted', html: `<b>${fmt(unalignedVotes, 1)}%</b>` }),
+              ])
+            );
+          }
+          if (seatCol) {
+            uCells.push(
+              el('td', { class: 'num' }, [
+                el('div', {
+                  class: 'res-num-val muted',
+                  html: `<b>${Math.round(unalignedSeats)}</b> <span class="muted small">(${fmt(uSeatShare, 1)}%)</span>`,
+                }),
+                uBarPct > 0
+                  ? el('div', { class: 'res-micro-bar' }, [
+                      el('div', { style: { width: `${uBarPct.toFixed(1)}%`, background: 'var(--muted)' } }),
+                    ])
+                  : null,
+              ])
+            );
+          }
+          const uSplit = el('div', { class: 'bloc-split-bar' });
+          const uDenom = (useSeatsMetric ? unalignedSeats : unalignedVotes) || 1;
+          unalignedItems.forEach((item) => {
+            const v = useSeatsMetric ? item.seats : item.votes;
+            if (v <= 0) return;
+            uSplit.appendChild(
+              el('div', {
+                class: 'bloc-split-seg',
+                style: { width: `${((v / uDenom) * 100).toFixed(1)}%`, background: item.r.color || '#94a3b8' },
+                title: `${item.r.short || item.r.name}`,
+              })
+            );
+          });
+          uCells.push(
+            el('td', { class: 'col-split' }, [
+              uSplit,
+              el('div', { class: 'muted small bloc-split-caption', text: 'Contesting independently' }),
+            ])
+          );
+          bTbody.appendChild(el('tr', { class: 'bloc-summary-row is-unaligned' }, uCells));
+        }
+
+        bt.appendChild(bTbody);
+        bTableWrap.appendChild(bt);
+        blocPanel.appendChild(bTableWrap);
+        outer.appendChild(blocPanel);
+      } else if (rows.length >= 3) {
+        // Subtle 1-line hint when no blocs are active yet
+        outer.appendChild(
+          el('div', { class: 'bloc-empty-hint' }, [
+            el('span', {
+              class: 'muted small',
+              text: '🔗 Parties are contesting separately. Form an electoral bloc in Election sim to see extended bloc results here.',
+            }),
+            el('button', {
+              type: 'button',
+              class: 'btn btn-xs',
+              text: 'Configure Electoral Blocs →',
+              onclick: () => ES.workspace && ES.workspace.setTab('sim'),
+            }),
+          ])
+        );
+      }
+    }
+
+    // 3. Scroll-safe Individual Party Breakdown Table (supports Grouped by Bloc & All Parties Ranked)
     const scrollWrap = el('div', { class: 'results-table-wrap' });
     const t = el('table', { class: 'results results-structured' });
 
@@ -1165,14 +2227,24 @@
       headCells.push(el('th', { class: 'col-ideo', text: 'Political Spectrum' }));
     }
     cols.forEach((c) => headCells.push(el('th', { class: 'num', text: c.label })));
+    const totalColCount = headCells.length;
     t.appendChild(el('thead', {}, el('tr', {}, headCells)));
 
     const tb = el('tbody');
-    rows.forEach((r, idx) => {
-      const ideo = ES.getIdeology(r);
+    const summaryByBlocId = new Map(blocSummaries.map((bs) => [bs.bloc.id, bs]));
+
+    function buildPartyTr(item) {
+      const { r, idx, ideo, bloc: memberBloc, seats, votes } = item;
       const badge = ideo ? ES.ideologyBadge(ideo) : null;
-      const effId = r.id || (ideo && ideo.id);
-      const memberBloc = effId ? blocs.blocForParty(effId, cid) : null;
+      const bs = memberBloc ? summaryByBlocId.get(memberBloc.id) : null;
+      let shareTag = '';
+      if (bs) {
+        if (seatCol && bs.combinedSeats > 0 && seats > 0) {
+          shareTag = ` · ${fmt((seats / bs.combinedSeats) * 100, 0)}% of bloc`;
+        } else if (hasVotes && bs.combinedVotes > 0 && votes > 0) {
+          shareTag = ` · ${fmt((votes / bs.combinedVotes) * 100, 0)}% of bloc`;
+        }
+      }
 
       const partyCell = el('td', { class: 'col-party' }, [
         el('div', { class: 'res-party-media' }, [
@@ -1180,7 +2252,13 @@
           el('div', { class: 'res-party-text' }, [
             el('div', { class: 'res-party-title-line' }, [
               el('span', { class: 'rname', text: r.name }),
-              memberBloc ? el('span', { class: 'res-bloc-tag', text: '🔗 ' + memberBloc.name }) : null,
+              memberBloc
+                ? el('span', {
+                    class: 'res-bloc-tag',
+                    style: { '--bloc-c': memberBloc.color },
+                    text: `🔗 ${memberBloc.name}${shareTag}`,
+                  })
+                : null,
             ]),
             r.leader ? el('div', { class: 'rleader-clean', text: r.leader }) : null,
           ]),
@@ -1217,9 +2295,114 @@
         trCells.push(td);
       });
 
-      tb.appendChild(el('tr', { class: r.dim ? 'dim' : '' }, trCells));
-    });
+      const cls = [r.dim ? 'dim' : '', memberBloc ? 'in-bloc' : ''].filter(Boolean).join(' ');
+      return el(
+        'tr',
+        {
+          class: cls,
+          style: memberBloc ? { '--bloc-c': memberBloc.color } : undefined,
+        },
+        trCells
+      );
+    }
 
+    function renderPartyRows(mode) {
+      tb.innerHTML = '';
+      if (hasActiveBlocs && opts.compact !== true && mode === 'grouped') {
+        blocSummaries.forEach((bs) => {
+          const seatShare = totalSeatsSum > 0 ? (bs.combinedSeats / totalSeatsSum) * 100 : 0;
+          const rightMetrics = [];
+          if (hasVotes) rightMetrics.push(`${fmt(bs.combinedVotes, 1)}% vote`);
+          if (seatCol) rightMetrics.push(`${Math.round(bs.combinedSeats)} seats (${fmt(seatShare, 1)}%)`);
+          tb.appendChild(
+            el(
+              'tr',
+              { class: 'res-bloc-group-row', style: { '--bloc-c': bs.bloc.color } },
+              [
+                el('td', { colspan: totalColCount }, [
+                  el('div', { class: 'res-bloc-group-inner' }, [
+                    el('div', { class: 'res-bloc-group-left' }, [
+                      el('span', { class: 'bloc-color-dot', style: { background: bs.bloc.color } }),
+                      el('strong', { text: bs.bloc.name }),
+                      el('span', { class: 'muted small', text: `${bs.items.length} allied parties` }),
+                    ]),
+                    el('div', { class: 'res-bloc-group-right', text: rightMetrics.join(' · ') }),
+                  ]),
+                ]),
+              ]
+            )
+          );
+          bs.items.forEach((item) => tb.appendChild(buildPartyTr(item)));
+        });
+
+        if (unalignedItems.length > 0) {
+          const uSeats = unalignedItems.reduce((a, x) => a + x.seats, 0);
+          const uVotes = unalignedItems.reduce((a, x) => a + x.votes, 0);
+          const uMetrics = [];
+          if (hasVotes) uMetrics.push(`${fmt(uVotes, 1)}% vote`);
+          if (seatCol) uMetrics.push(`${Math.round(uSeats)} seats`);
+          tb.appendChild(
+            el('tr', { class: 'res-bloc-group-row is-unaligned' }, [
+              el('td', { colspan: totalColCount }, [
+                el('div', { class: 'res-bloc-group-inner' }, [
+                  el('div', { class: 'res-bloc-group-left' }, [
+                    el('span', { class: 'bloc-color-dot', style: { background: 'var(--muted)' } }),
+                    el('strong', { text: 'Unaligned / Running Separately' }),
+                    el('span', {
+                      class: 'muted small',
+                      text: `${unalignedItems.length} ${unalignedItems.length === 1 ? 'party' : 'parties'}`,
+                    }),
+                  ]),
+                  el('div', { class: 'res-bloc-group-right muted', text: uMetrics.join(' · ') }),
+                ]),
+              ]),
+            ])
+          );
+          unalignedItems.forEach((item) => tb.appendChild(buildPartyTr(item)));
+        }
+      } else {
+        rowMeta.forEach((item) => tb.appendChild(buildPartyTr(item)));
+      }
+    }
+
+    if (hasActiveBlocs && opts.compact !== true) {
+      const btnGrouped = el('button', {
+        type: 'button',
+        class: resultsGroupingMode === 'grouped' ? 'active' : '',
+        text: '🔗 Grouped by Bloc',
+      });
+      const btnRanked = el('button', {
+        type: 'button',
+        class: resultsGroupingMode === 'ranked' ? 'active' : '',
+        text: '📋 All Parties Ranked',
+      });
+      btnGrouped.addEventListener('click', () => {
+        ES.sfx.click(540);
+        resultsGroupingMode = 'grouped';
+        btnGrouped.classList.add('active');
+        btnRanked.classList.remove('active');
+        renderPartyRows('grouped');
+      });
+      btnRanked.addEventListener('click', () => {
+        ES.sfx.click(540);
+        resultsGroupingMode = 'ranked';
+        btnRanked.classList.add('active');
+        btnGrouped.classList.remove('active');
+        renderPartyRows('ranked');
+      });
+
+      outer.appendChild(
+        el('div', { class: 'results-subhead' }, [
+          el('div', { class: 'results-subhead-title' }, [
+            el('strong', { text: 'Individual Party Breakdown' }),
+            el('span', { class: 'muted small', text: 'Each party remains differentiated with its own vote & seat count' }),
+          ]),
+          el('div', { class: 'segmented results-group-toggle' }, [btnGrouped, btnRanked]),
+        ])
+      );
+    }
+
+    renderPartyRows(resultsGroupingMode);
     t.appendChild(tb);
     scrollWrap.appendChild(t);
     outer.appendChild(scrollWrap);
@@ -1386,6 +2569,31 @@
       wsState.extraResultsHost.hidden = standaloneResults || !wsState.extraResultsHost.childElementCount;
     }
 
+    // Highlight bloc alignment on any top .cands > .cand leading-party summary cards in Parliamentary seats
+    const cid = ES.activeCountryId || 'hungary';
+    root.querySelectorAll('.cands .cand').forEach((candEl) => {
+      candEl.querySelectorAll('.cand-bloc-pill').forEach((n) => n.remove());
+      candEl.classList.remove('in-bloc');
+      candEl.style.removeProperty('--bloc-c');
+      const nameEl = candEl.querySelector('.cname, strong, b');
+      const subEl = candEl.querySelector('.cparty, .muted');
+      const probe = {
+        name: nameEl ? nameEl.textContent.trim() : '',
+        short: subEl ? subEl.textContent.split('·')[0].trim() : '',
+      };
+      const mb = blocs.getDisplayBlocForParty(probe, cid);
+      if (mb) {
+        candEl.classList.add('in-bloc');
+        candEl.style.setProperty('--bloc-c', mb.color);
+        const pill = el('div', {
+          class: 'cand-bloc-pill',
+          style: { '--bloc-c': mb.color },
+          text: `🔗 ${mb.name}`,
+        });
+        candEl.appendChild(pill);
+      }
+    });
+
     // If current mode has no module-provided ui.coalition (e.g. Presidential modes), render fallback Governing Administration coalition
     if (!wsState.hasModuleCoalition && wsState.lastHemicycleData) {
       renderFallbackCoalition();
@@ -1419,25 +2627,78 @@
   function updateSimPreviewBanner() {
     if (!wsState.simBanner || !wsState.lastHemicycleData) return;
     const { parties, total, majority } = wsState.lastHemicycleData;
-    const active = (parties || []).filter((p) => (p.seats || 0) > 0).sort((a, b) => b.seats - a.seats);
-    wsState.simBanner.innerHTML = '';
-    if (!active.length || total <= 0) return;
-
     const cid = ES.activeCountryId || 'hungary';
+    const rawActive = (parties || []).filter((p) => (p.seats || 0) > 0);
+    const rankedActive = rawActive.slice().sort((a, b) => b.seats - a.seats);
+    const barParties = blocs.orderPartiesByBloc(rawActive, cid);
+    wsState.simBanner.innerHTML = '';
+    if (!rankedActive.length || total <= 0) return;
+
+    const dispBlocs = blocs.getDisplayBlocs(cid, barParties);
+
     const topChips = el(
       'div',
       { class: 'sim-preview-chips' },
-      active.slice(0, 7).map((p) =>
-        el('span', { class: 'sim-preview-chip', style: { '--c': p.color } }, [
-          ES.partyLogo(p, { size: 'sm', countryId: cid }),
-          el('strong', { text: p.short || p.name }),
-          el('span', { class: 'sim-preview-seats', style: { background: p.color, color: textOn(p.color) }, text: String(p.seats) }),
-        ])
-      )
+      rankedActive.slice(0, 8).map((p) => {
+        const mb = blocs.getDisplayBlocForParty(p, cid);
+        return el(
+          'span',
+          {
+            class: 'sim-preview-chip' + (mb ? ' in-bloc' : ''),
+            style: mb ? { '--c': p.color, '--bloc-c': mb.color } : { '--c': p.color },
+            title: mb ? `${p.name} · Bloc: ${mb.name}` : p.name,
+          },
+          [
+            mb ? el('span', { class: 'bloc-color-dot', style: { background: mb.color } }) : null,
+            ES.partyLogo(p, { size: 'sm', countryId: cid }),
+            el('strong', { text: p.short || p.name }),
+            el('span', {
+              class: 'sim-preview-seats',
+              style: { background: p.color, color: textOn(p.color) },
+              text: String(p.seats),
+            }),
+          ]
+        );
+      })
     );
 
+    const barStack = el('div', { class: 'sim-preview-bar-stack' });
+    if (dispBlocs.length > 0) {
+      const track = el('div', { class: 'seatbar-bloc-track is-compact' });
+      let i = 0;
+      while (i < barParties.length) {
+        const mb = blocs.getDisplayBlocForParty(barParties[i], cid);
+        if (mb) {
+          let bSeats = 0;
+          while (i < barParties.length) {
+            const nb = blocs.getDisplayBlocForParty(barParties[i], cid);
+            if (!nb || nb.id !== mb.id) break;
+            bSeats += barParties[i].seats || 0;
+            i++;
+          }
+          const wPct = (bSeats / total) * 100;
+          track.appendChild(
+            el(
+              'div',
+              {
+                class: 'seatbar-bloc-span',
+                style: { width: `${wPct.toFixed(2)}%`, '--bloc-c': mb.color },
+                title: `${mb.name}: ${bSeats} seats (${fmt(wPct, 1)}%)`,
+              },
+              wPct >= 10 ? [el('span', { text: `🔗 ${mb.name.split(' (')[0]} · ${bSeats}` })] : []
+            )
+          );
+        } else {
+          const wPct = ((barParties[i].seats || 0) / total) * 100;
+          track.appendChild(el('div', { class: 'seatbar-bloc-gap', style: { width: `${wPct.toFixed(2)}%` } }));
+          i++;
+        }
+      }
+      barStack.appendChild(track);
+    }
+
     const bar = el('div', { class: 'sim-preview-bar' });
-    active.forEach((p) => {
+    barParties.forEach((p) => {
       bar.appendChild(
         el('div', {
           class: 'sim-preview-seg',
@@ -1447,12 +2708,19 @@
       );
     });
     bar.appendChild(el('div', { class: 'majline', style: { left: `${((majority / total) * 100).toFixed(2)}%` } }));
+    barStack.appendChild(bar);
 
     wsState.simBanner.appendChild(
       el('div', { class: 'sim-preview-head' }, [
         el('div', { class: 'sim-preview-title' }, [
           el('span', { text: '🏛️ Live Seat Projection' }),
           el('span', { class: 'muted small', text: `Majority: ${majority} of ${total}` }),
+          dispBlocs.length > 0
+            ? el('span', {
+                class: 'badge',
+                text: `${dispBlocs.length} bloc${dispBlocs.length > 1 ? 's' : ''} highlighted`,
+              })
+            : null,
         ]),
         el('div', { class: 'row', style: { gap: '8px' } }, [
           el('button', {
@@ -1464,13 +2732,19 @@
           el('button', {
             type: 'button',
             class: 'btn btn-xs',
+            text: 'Extended Bloc Results →',
+            onclick: () => workspace.setTab('results'),
+          }),
+          el('button', {
+            type: 'button',
+            class: 'btn btn-xs',
             text: 'Build Coalition →',
             onclick: () => workspace.setTab('coalition'),
           }),
         ]),
       ])
     );
-    wsState.simBanner.appendChild(bar);
+    wsState.simBanner.appendChild(barStack);
     wsState.simBanner.appendChild(topChips);
   }
 
@@ -1490,7 +2764,7 @@
       total,
       majority,
       centerLabel: chosenSet ? `${selSeats} / ${total}` : `${total}`,
-      subtitle: `Majority threshold: ${majority} seats`,
+      subtitle: `Majority: ${majority}`,
       showSpectrum: false,
       _internalPreview: true,
     });
@@ -1579,15 +2853,19 @@
 
     getBadgeForTab(tabId) {
       const cid = ES.activeCountryId || 'hungary';
+      const nBlocs = blocs.getDisplayBlocs(cid).length;
       if (tabId === 'seats' && wsState.lastHemicycleData) {
-        return `${wsState.lastHemicycleData.total} seats`;
+        return nBlocs > 0
+          ? `${wsState.lastHemicycleData.total} seats · ${nBlocs} bloc${nBlocs > 1 ? 's' : ''}`
+          : `${wsState.lastHemicycleData.total} seats`;
       }
       if (tabId === 'sim') {
-        const n = blocs.getList(cid).filter((b) => b.enabled && b.members.length >= 2).length;
-        return n > 0 ? `${n} bloc${n > 1 ? 's' : ''}` : 'Interactive';
+        return nBlocs > 0 ? `${nBlocs} bloc${nBlocs > 1 ? 's' : ''}` : 'Interactive';
       }
       if (tabId === 'results' && wsState.lastResultsRows) {
-        return `${wsState.lastResultsRows.length} entries`;
+        return nBlocs > 0
+          ? `${nBlocs} bloc${nBlocs > 1 ? 's' : ''} · ${wsState.lastResultsRows.length} parties`
+          : `${wsState.lastResultsRows.length} entries`;
       }
       if (tabId === 'coalition' && activeCoalitionCtx && activeCoalitionCtx.countryId === cid) {
         const s = activeCoalitionCtx.coalitionParties.reduce((a, p) => a + (p.seats || 0), 0);
@@ -1748,6 +3026,10 @@
       const majority = opts.majority || Math.floor(total / 2) + 1;
       wsState.lastHemicycleData = { parties: clone(parties || []), total, majority };
       updateSimPreviewBanner();
+      const cid = ES.activeCountryId || 'hungary';
+      if (blocCtx[cid] && blocCtx[cid].hostEl && !blocCtx[cid].hostEl.contains(document.activeElement)) {
+        blocs.renderCard(cid);
+      }
 
       // If no standalone results table exists (e.g. USA Presidential EC or France Pres), populate extraResultsHost!
       setTimeout(() => {

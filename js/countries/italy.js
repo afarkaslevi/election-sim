@@ -547,8 +547,32 @@
         seats: totalSeats[p.id] || 0,
       }));
 
+      const csxList = ['PD', 'AVS', 'PE']
+        .concat(state.campoLargo ? ['M5S'] : [])
+        .concat(state.terzoInCsx ? ['AZIV'] : []);
+      if (ES.blocs) {
+        ES.blocs.setNativeBlocs('italy', [
+          state.csxUnited
+            ? {
+                id: 'it_csx',
+                name: state.campoLargo ? 'Campo Largo (Progressives)' : 'Centrosinistra',
+                members: csxList,
+                color: '#e11d48',
+              }
+            : null,
+          state.cdxUnited
+            ? {
+                id: 'it_cdx',
+                name: 'Centrodestra Unito',
+                members: ['FDI', 'LEGA', 'FI', 'NM'],
+                color: '#2563eb',
+              }
+            : null,
+        ]);
+      }
+
       const cdxTot = ['FDI', 'LEGA', 'FI', 'NM'].reduce((a, id) => a + (totalSeats[id] || 0), 0);
-      const csxTot = ['PD', 'AVS', 'PE'].reduce((a, id) => a + (totalSeats[id] || 0), 0);
+      const csxTot = csxList.reduce((a, id) => a + (totalSeats[id] || 0), 0);
 
       ES.hemicycle(hcBox, hcParties, {
         total: TOTAL_SEATS,
@@ -566,6 +590,8 @@
         const s = totalSeats[p.id] || 0;
         const v = nat[p.id] || 0;
         return {
+          id: p.id,
+          short: p.short,
           color: p.color,
           name: p.short,
           leader: `${p.leader} (${p.name})`,

@@ -731,6 +731,7 @@
     }
 
     function updatePres() {
+      if (ES.blocs) ES.blocs.setNativeBlocs('france', []);
       const res = computePresResults();
       const { ranked, top1, top2, outrightR1, r2PctA, r2PctB, r2Abstain, transfers, winner } = res;
       const pairKey = `${top1.id}|${top2.id}`;
@@ -1318,6 +1319,19 @@
     );
 
     function updateLeg() {
+      if (ES.blocs) {
+        ES.blocs.setNativeBlocs('france', [
+          state.leg.nfp
+            ? { id: 'fr_nfp', name: 'Nouveau Front Populaire', members: ['lfi', 'pcf', 'eco', 'ps'], color: '#e11d48' }
+            : null,
+          state.leg.ensemble
+            ? { id: 'fr_ens', name: 'Ensemble (Centre)', members: ['ren', 'modem', 'hor'], color: '#d97706' }
+            : null,
+          state.leg.rn_udr
+            ? { id: 'fr_rnudr', name: 'Alliance RN–UDR', members: ['rn', 'udr'], color: '#1d4ed8' }
+            : null,
+        ]);
+      }
       const sim = simulateLegislative(state.leg);
       turnoutSubNote.innerHTML = `12.5% of registered voters = <b>${fmt(sim.qualPctExpressed)}% of expressed votes</b> needed to qualify for a 3-way Round 2.`;
 

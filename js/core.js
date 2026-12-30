@@ -954,18 +954,43 @@
   };
 
   /* --------------------------------------------------------------------- */
-  /* Hemicycle (parliament) diagram                                         */
+  /* Hemicycle (parliament) diagram with Electoral Bloc Alignment Arcs      */
   /* --------------------------------------------------------------------- */
   ES.hemicycle = function (container, parties, opts = {}) {
     container.innerHTML = '';
-    const active = parties.filter((p) => p.seats > 0);
+    const cid = ES.activeCountryId || 'hungary';
+    const rawActive = (parties || []).filter((p) => p.seats > 0);
+    const active = ES.blocs ? ES.blocs.orderPartiesByBloc(rawActive, cid) : rawActive.slice();
     const total = opts.total || active.reduce((a, p) => a + p.seats, 0);
     const majority = opts.majority || Math.floor(total / 2) + 1;
+
+    const displayBlocs = ES.blocs ? ES.blocs.getDisplayBlocs(cid, active) : [];
+    const partyBlocMap = new Map();
+    if (ES.blocs && displayBlocs.length > 0) {
+      active.forEach((p) => {
+        const pid = ES.blocs.resolvePartyId(p, cid) || p.id;
+        const b = displayBlocs.find((db) => db.present.includes(pid) || db.members.includes(pid));
+        if (b) partyBlocMap.set(p.id, b);
+      });
+    }
+    const hasBlocs = partyBlocMap.size >= 2;
+
     const W = 400, H = 215, cx = 200, cy = 200, R = 190;
+    const centerTxt = String(opts.centerLabel || total);
+    const subTxt = String(opts.subtitle || `Majority: ${majority}`);
+    const isLongSub = subTxt.length > 22;
     const svgNS = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(svgNS, 'svg');
-    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-    svg.setAttribute('class', 'hemicycle');
+    svg.setAttribute(
+      'viewBox',
+      hasBlocs
+        ? `-12 -14 424 ${isLongSub ? 242 : 233}`
+        : `0 0 ${W} ${isLongSub ? H + 10 : H}`
+    );
+    svg.setAttribute('class', 'hemicycle' + (hasBlocs ? ' has-blocs' : ''));
+
+    // Track bloc seat spans & member parties for outer alignment arcs + legend
+    const blocSpanMap = new Map();
 
     if (total > 0) {
       const r0 = total < 40 ? 0.3 : total < 120 ? 0.36 : 0.4;
@@ -994,10 +1019,26 @@
       }
       seats.sort((a, b) => b.ang - a.ang || a.r - b.r);
       const seatR = Math.min(d * 0.42, 0.08) * R;
+
+      const underlayG = document.createElementNS(svgNS, 'g');
+      underlayG.setAttribute('class', 'hc-bloc-underlays');
+      const seatsG = document.createElementNS(svgNS, 'g');
+      seatsG.setAttribute('class', 'hc-seats-layer');
+      const overlayG = document.createElementNS(svgNS, 'g');
+      overlayG.setAttribute('class', 'hc-bloc-overlays');
+
+      svg.appendChild(underlayG);
+      svg.appendChild(seatsG);
+      svg.appendChild(overlayG);
+
       let idx = 0;
       const tip = ES.ui.tooltip();
+
       active.forEach((p) => {
         const ideo = ES.getIdeology(p);
+        const pBloc = partyBlocMap.get(p.id) || null;
+        const pStartIdx = idx;
+
         for (let s = 0; s < p.seats && idx < seats.length; s++, idx++) {
           const st = seats[idx];
           const c = document.createElementNS(svgNS, 'circle');
@@ -1006,9 +1047,27 @@
           c.setAttribute('r', seatR.toFixed(2));
           c.setAttribute('fill', p.color);
           c.setAttribute('data-party', p.id);
+          if (pBloc) c.setAttribute('data-bloc', pBloc.id);
+
           c.addEventListener('mouseenter', (e) => {
             svg.querySelectorAll(`circle[data-party="${CSS.escape(p.id)}"]`).forEach((x) => x.classList.add('hl'));
+            if (pBloc) {
+              svg
+                .querySelectorAll(`circle[data-bloc="${CSS.escape(pBloc.id)}"]:not([data-party="${CSS.escape(p.id)}"])`)
+                .forEach((x) => x.classList.add('bloc-peer'));
+              svg
+                .querySelectorAll(`.hc-bloc-arc[data-bloc="${CSS.escape(pBloc.id)}"], .hc-bloc-sector[data-bloc="${CSS.escape(pBloc.id)}"]`)
+                .forEach((x) => x.classList.add('hl'));
+            }
             const imgHtml = ES.partyLogoHtml(p, { float: true });
+            const bInfo = pBloc ? blocSpanMap.get(pBloc.id) : null;
+            const blocHtml =
+              pBloc && bInfo
+                ? `<div style="margin-top:5px;padding-top:4px;border-top:1px solid rgba(255,255,255,0.14);font-size:11px">
+                    <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${pBloc.color};margin-right:5px"></span>
+                    <b>🔗 ${pBloc.name}</b> · <b>${bInfo.seats}</b> bloc seats (${util.fmt((bInfo.seats / total) * 100, 1)}%)
+                  </div>`
+                : '';
             const ideoHtml = ideo
               ? `<div style="margin-top:4px;padding-top:4px;border-top:1px solid rgba(255,255,255,0.12);font-size:11px">
                   <span style="color:var(--gold);font-weight:700">🧭 ${ideo.pos}</span> · <b>${Number(ideo.score).toFixed(1)}/10</b><br>
@@ -1017,18 +1076,38 @@
               : '';
             tip.show(
               e,
-              `<div style="overflow:hidden">${imgHtml}<b style="color:${p.color}">■</b> <b>${p.name}</b>${p.leader ? `<br><small>${p.leader}</small>` : ''}<br><b>${p.seats}</b> seats (${util.fmt((p.seats / total) * 100)}%)${ideoHtml}</div>`
+              `<div style="overflow:hidden">${imgHtml}<b style="color:${p.color}">■</b> <b>${p.name}</b>${p.leader ? `<br><small>${p.leader}</small>` : ''}<br><b>${p.seats}</b> seats (${util.fmt((p.seats / total) * 100)}%)${blocHtml}${ideoHtml}</div>`
             );
           });
           c.addEventListener('mousemove', (e) => tip.move(e));
           c.addEventListener('mouseleave', () => {
-            svg.querySelectorAll('circle.hl').forEach((x) => x.classList.remove('hl'));
+            svg.querySelectorAll('circle.hl, circle.bloc-peer').forEach((x) => x.classList.remove('hl', 'bloc-peer'));
+            svg.querySelectorAll('.hc-bloc-arc.hl, .hc-bloc-sector.hl').forEach((x) => x.classList.remove('hl'));
             tip.hide();
           });
           if (opts.onSeatClick) c.addEventListener('click', () => opts.onSeatClick(p));
-          svg.appendChild(c);
+          seatsG.appendChild(c);
+        }
+
+        if (pBloc && idx > pStartIdx) {
+          if (!blocSpanMap.has(pBloc.id)) {
+            blocSpanMap.set(pBloc.id, {
+              bloc: pBloc,
+              startIdx: pStartIdx,
+              endIdx: idx - 1,
+              seats: p.seats,
+              members: [p],
+            });
+          } else {
+            const sp = blocSpanMap.get(pBloc.id);
+            sp.startIdx = Math.min(sp.startIdx, pStartIdx);
+            sp.endIdx = Math.max(sp.endIdx, idx - 1);
+            sp.seats += p.seats;
+            sp.members.push(p);
+          }
         }
       });
+
       for (; idx < seats.length && idx < total; idx++) {
         const st = seats[idx];
         const c = document.createElementNS(svgNS, 'circle');
@@ -1036,20 +1115,161 @@
         c.setAttribute('cy', cy - Math.sin(st.ang) * st.r * R);
         c.setAttribute('r', seatR);
         c.setAttribute('fill', 'var(--track-bg, #d8e2ef)');
-        svg.appendChild(c);
+        seatsG.appendChild(c);
       }
+
+      // Draw Radial Sector Underlays + Bold Outer Curved Bloc Alignment Arcs
+      const ptAt = (rad, ang) => `${(cx + Math.cos(ang) * rad).toFixed(2)} ${(cy - Math.sin(ang) * rad).toFixed(2)}`;
+      const arcSegs = (rad, aFrom, aTo, sweepFlag) => {
+        const mid = (aFrom + aTo) / 2;
+        return `A ${rad.toFixed(2)} ${rad.toFixed(2)} 0 0 ${sweepFlag} ${ptAt(rad, mid)} A ${rad.toFixed(2)} ${rad.toFixed(2)} 0 0 ${sweepFlag} ${ptAt(rad, aTo)}`;
+      };
+
+      blocSpanMap.forEach((sp) => {
+        if (sp.members.length < 1 || sp.seats <= 0) return;
+        const { bloc, startIdx, endIdx } = sp;
+        const rawHigh =
+          startIdx === 0
+            ? Math.min(Math.PI + 0.012, seats[startIdx].ang + 0.018)
+            : (seats[startIdx - 1].ang + seats[startIdx].ang) / 2;
+        const rawLow =
+          endIdx >= seats.length - 1
+            ? Math.max(-0.012, seats[endIdx].ang - 0.018)
+            : (seats[endIdx].ang + seats[endIdx + 1].ang) / 2;
+
+        const midA = (rawHigh + rawLow) / 2;
+        const padGap = 0.007;
+        const aHigh = Math.max(midA + 0.012, rawHigh - padGap);
+        const aLow = Math.min(midA - 0.012, rawLow + padGap);
+
+        const rInner = Math.max(24, r0 * R - seatR - 3.5);
+        const rSectorOut = R + 2;
+        const rArc = R + 8.5;
+        const rTickIn = R + 3.2;
+
+        // 1. Soft translucent radial sector behind bloc seats
+        const sectorPath = document.createElementNS(svgNS, 'path');
+        const dSector = `M ${ptAt(rSectorOut, aHigh)} ${arcSegs(rSectorOut, aHigh, aLow, 1)} L ${ptAt(rInner, aLow)} ${arcSegs(rInner, aLow, aHigh, 0)} Z`;
+        sectorPath.setAttribute('d', dSector);
+        sectorPath.setAttribute('class', 'hc-bloc-sector');
+        sectorPath.setAttribute('data-bloc', bloc.id);
+        sectorPath.setAttribute('fill', bloc.color);
+        sectorPath.setAttribute('stroke', bloc.color);
+        underlayG.appendChild(sectorPath);
+
+        // 2. Crisp outer Bloc Alignment Bracket Arc (curved outer arc + inward bracket ticks)
+        const arcPath = document.createElementNS(svgNS, 'path');
+        const dArc = `M ${ptAt(rTickIn, aHigh)} L ${ptAt(rArc, aHigh)} ${arcSegs(rArc, aHigh, aLow, 1)} L ${ptAt(rTickIn, aLow)}`;
+        arcPath.setAttribute('d', dArc);
+        arcPath.setAttribute('class', 'hc-bloc-arc');
+        arcPath.setAttribute('data-bloc', bloc.id);
+        arcPath.setAttribute('stroke', bloc.color);
+
+        const showBlocHover = (e) => {
+          svg.querySelectorAll(`circle[data-bloc="${CSS.escape(bloc.id)}"]`).forEach((x) => x.classList.add('hl'));
+          arcPath.classList.add('hl');
+          sectorPath.classList.add('hl');
+          const mLines = sp.members
+            .slice()
+            .sort((a, b) => b.seats - a.seats)
+            .map(
+              (mp) =>
+                `<div style="display:flex;justify-content:space-between;gap:12px;font-size:11.5px;margin-top:2px"><span><b style="color:${mp.color}">■</b> ${mp.short || mp.name}</span><b>${mp.seats}</b></div>`
+            )
+            .join('');
+          const majBadge =
+            sp.seats >= majority
+              ? '<span style="color:#4ade80;font-weight:700">★ Majority Bloc</span>'
+              : `${majority - sp.seats} short of majority`;
+          tip.show(
+            e,
+            `<div><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${bloc.color};margin-right:6px"></span><b>🔗 ${bloc.name}</b><br><b>${sp.seats} / ${total}</b> combined seats (${util.fmt((sp.seats / total) * 100, 1)}%) · ${majBadge}<div style="margin-top:5px;padding-top:4px;border-top:1px solid rgba(255,255,255,0.14)">${mLines}</div></div>`
+          );
+        };
+        const hideBlocHover = () => {
+          svg.querySelectorAll('circle.hl').forEach((x) => x.classList.remove('hl'));
+          arcPath.classList.remove('hl');
+          sectorPath.classList.remove('hl');
+          tip.hide();
+        };
+        arcPath.addEventListener('mouseenter', showBlocHover);
+        arcPath.addEventListener('mousemove', (e) => tip.move(e));
+        arcPath.addEventListener('mouseleave', hideBlocHover);
+        overlayG.appendChild(arcPath);
+      });
     }
+
     const t1 = document.createElementNS(svgNS, 'text');
-    t1.setAttribute('x', cx); t1.setAttribute('y', cy - 22);
+    t1.setAttribute('x', cx);
+    t1.setAttribute('y', isLongSub ? cy - 8 : centerTxt.length >= 6 ? cy - 20 : cy - 22);
     t1.setAttribute('class', 'hc-total');
-    t1.textContent = opts.centerLabel || total;
+    if (centerTxt.length >= 6) t1.style.fontSize = centerTxt.length >= 9 ? '21px' : '24px';
+    t1.textContent = centerTxt;
     svg.appendChild(t1);
     const t2 = document.createElementNS(svgNS, 'text');
-    t2.setAttribute('x', cx); t2.setAttribute('y', cy - 4);
+    t2.setAttribute('x', cx);
+    t2.setAttribute('y', isLongSub ? cy + 18 : cy - 4);
     t2.setAttribute('class', 'hc-sub');
-    t2.textContent = opts.subtitle || `Majority: ${majority}`;
+    t2.textContent = subTxt;
     svg.appendChild(t2);
     container.appendChild(svg);
+
+    // Interactive Bloc Alignment Legend below chamber (shows bloc alignment while preserving individual party differentiation)
+    if (!opts._internalPreview && blocSpanMap.size > 0 && total > 0) {
+      const legendWrap = util.el('div', { class: 'hc-bloc-legend' });
+      Array.from(blocSpanMap.values())
+        .sort((a, b) => b.seats - a.seats)
+        .forEach((sp) => {
+          const { bloc, seats: bSeats, members } = sp;
+          const isMaj = bSeats >= majority;
+          const cardEl = util.el(
+            'div',
+            {
+              class: 'hc-bloc-pill' + (isMaj ? ' is-maj' : ''),
+              style: { '--bloc-c': bloc.color },
+            },
+            [
+              util.el('div', { class: 'hc-bloc-pill-head' }, [
+                util.el('span', { class: 'bloc-color-dot', style: { background: bloc.color } }),
+                util.el('strong', { class: 'hc-bloc-pill-name', text: bloc.name }),
+                util.el('span', {
+                  class: 'hc-bloc-pill-total',
+                  style: { background: bloc.color, color: util.textOn(bloc.color) },
+                  text: `${bSeats} (${util.fmt((bSeats / total) * 100, 1)}%)${isMaj ? ' ★' : ''}`,
+                }),
+              ]),
+              util.el(
+                'div',
+                { class: 'hc-bloc-pill-members' },
+                members
+                  .slice()
+                  .sort((a, b) => b.seats - a.seats)
+                  .map((mp) =>
+                    util.el('span', { class: 'hc-bloc-member-tag', style: { '--p-c': mp.color } }, [
+                      ES.partyLogo(mp, { size: 'sm', countryId: cid }),
+                      util.el('span', { text: mp.short || mp.name }),
+                      util.el('b', { style: { color: mp.color }, text: String(mp.seats) }),
+                    ])
+                  )
+              ),
+            ]
+          );
+          cardEl.addEventListener('mouseenter', () => {
+            svg.classList.add('bloc-focus');
+            svg.querySelectorAll(`circle[data-bloc="${CSS.escape(bloc.id)}"]`).forEach((x) => x.classList.add('hl'));
+            svg
+              .querySelectorAll(`.hc-bloc-arc[data-bloc="${CSS.escape(bloc.id)}"], .hc-bloc-sector[data-bloc="${CSS.escape(bloc.id)}"]`)
+              .forEach((x) => x.classList.add('hl'));
+          });
+          cardEl.addEventListener('mouseleave', () => {
+            svg.classList.remove('bloc-focus');
+            svg.querySelectorAll('circle.hl').forEach((x) => x.classList.remove('hl'));
+            svg.querySelectorAll('.hc-bloc-arc.hl, .hc-bloc-sector.hl').forEach((x) => x.classList.remove('hl'));
+          });
+          legendWrap.appendChild(cardEl);
+        });
+      container.appendChild(legendWrap);
+    }
 
     if (opts.showSpectrum !== false && active.length > 0) {
       const spec = ES.spectrumWidget(
@@ -1249,17 +1469,79 @@
     return el('div');
   };
 
-  /** Horizontal stacked seat bar with majority line. */
+  /** Horizontal stacked seat bar with majority line & top Bloc Alignment Bracket track. */
   ui.seatBar = function (parties, total, majority, opts = {}) {
+    const cid = ES.activeCountryId || 'hungary';
     const wrap = el('div', { class: 'seatbar-wrap' });
-    const bar = el('div', { class: 'seatbar' });
+    const rawActive = (parties || []).filter((p) => p.seats > 0);
+    const active = ES.blocs ? ES.blocs.orderPartiesByBloc(rawActive, cid) : rawActive;
+    const dispBlocs = ES.blocs ? ES.blocs.getDisplayBlocs(cid, active) : [];
     const tip = ui.tooltip();
-    parties.filter((p) => p.seats > 0).forEach((p) => {
+
+    // Top Bloc Alignment Bracket track spanning contiguous allied parties
+    if (dispBlocs.length > 0 && total > 0) {
+      const track = el('div', { class: 'seatbar-bloc-track' });
+      let i = 0;
+      while (i < active.length) {
+        const mb = ES.blocs.getDisplayBlocForParty(active[i], cid);
+        if (mb) {
+          let bSeats = 0;
+          const bMembers = [];
+          while (i < active.length) {
+            const nb = ES.blocs.getDisplayBlocForParty(active[i], cid);
+            if (!nb || nb.id !== mb.id) break;
+            bSeats += active[i].seats || 0;
+            bMembers.push(active[i]);
+            i++;
+          }
+          const wPct = (bSeats / total) * 100;
+          const spanEl = el(
+            'div',
+            {
+              class: 'seatbar-bloc-span',
+              style: { width: `${wPct.toFixed(2)}%`, '--bloc-c': mb.color },
+            },
+            wPct >= 11
+              ? [el('span', { text: `🔗 ${mb.name.split(' (')[0]} · ${bSeats}` })]
+              : wPct >= 5.5
+              ? [el('span', { text: `${bSeats}` })]
+              : []
+          );
+          spanEl.addEventListener('mouseenter', (e) => {
+            const breakdown = bMembers.map((mp) => `${mp.short || mp.name}: <b>${mp.seats}</b>`).join(' · ');
+            tip.show(
+              e,
+              `<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${mb.color};margin-right:5px"></span><b>🔗 ${mb.name}</b><br><b>${bSeats}</b> combined seats (${util.fmt(wPct, 1)}%)<br><span style="font-size:11px;opacity:0.9">${breakdown}</span>`
+            );
+          });
+          spanEl.addEventListener('mousemove', (e) => tip.move(e));
+          spanEl.addEventListener('mouseleave', () => tip.hide());
+          track.appendChild(spanEl);
+        } else {
+          const wPct = ((active[i].seats || 0) / total) * 100;
+          track.appendChild(el('div', { class: 'seatbar-bloc-gap', style: { width: `${wPct.toFixed(2)}%` } }));
+          i++;
+        }
+      }
+      wrap.appendChild(track);
+    }
+
+    const bar = el('div', { class: 'seatbar' });
+    active.forEach((p) => {
       const ideo = ES.getIdeology(p);
-      const seg = el('div', { class: 'seg', style: { width: (p.seats / total) * 100 + '%', background: p.color, color: util.textOn(p.color) } }, (p.seats / total) > 0.055 ? String(p.seats) : '');
+      const mb = ES.blocs ? ES.blocs.getDisplayBlocForParty(p, cid) : null;
+      const seg = el(
+        'div',
+        {
+          class: 'seg',
+          style: { width: (p.seats / total) * 100 + '%', background: p.color, color: util.textOn(p.color) },
+        },
+        p.seats / total > 0.055 ? String(p.seats) : ''
+      );
       seg.addEventListener('mouseenter', (e) => {
+        const blocLine = mb ? `<br><span style="color:#93c5fd">🔗 Bloc: <b>${mb.name}</b></span>` : '';
         const ideoLine = ideo ? `<br><span style="color:var(--gold)">${ideo.pos} (${Number(ideo.score).toFixed(1)}/10)</span>` : '';
-        tip.show(e, `<b>${p.name}</b><br>${p.seats}${opts.unit ? ' ' + opts.unit : ''}${ideoLine}`);
+        tip.show(e, `<b>${p.name}</b><br>${p.seats}${opts.unit ? ' ' + opts.unit : ''}${blocLine}${ideoLine}`);
       });
       seg.addEventListener('mousemove', (e) => tip.move(e));
       seg.addEventListener('mouseleave', () => tip.hide());
@@ -1280,32 +1562,82 @@
 
   /**
    * Game-Style Coalition Studio & Government Builder
-   * Works across all parliamentary systems and highlights selected coalition inside the hemicycle!
+   * Highlights active Electoral Blocs with 1-click bloc cards & framed bloc party groups!
    */
   const coalitionMemory = {}; // remembers selected party IDs per total-seat count so slider moves keep coalition intact
   ui.coalition = function (parties, total, majority, opts = {}) {
+    const cid = ES.activeCountryId || 'hungary';
     const wrap = el('div', { class: 'coalition', id: 'es-coalition-studio' });
     const active = parties.filter((p) => p.seats > 0);
     const sorted = active.slice().sort((a, b) => b.seats - a.seats);
     const memKey = opts.key || String(total);
     if (!coalitionMemory[memKey]) {
-      coalitionMemory[memKey] = new Set(sorted.length ? [sorted[0].id] : []);
+      // If the leading party belongs to an active bloc, default-select its bloc; otherwise 1st party
+      const firstBloc = sorted.length && ES.blocs ? ES.blocs.getDisplayBlocForParty(sorted[0], cid) : null;
+      if (firstBloc) {
+        const fbIds = active
+          .filter((p) => {
+            const b = ES.blocs.getDisplayBlocForParty(p, cid);
+            return b && b.id === firstBloc.id;
+          })
+          .map((p) => p.id);
+        coalitionMemory[memKey] = new Set(fbIds.length ? fbIds : [sorted[0].id]);
+      } else {
+        coalitionMemory[memKey] = new Set(sorted.length ? [sorted[0].id] : []);
+      }
     }
     const chosen = coalitionMemory[memKey];
-    // remove parties that now have 0 seats
     Array.from(chosen).forEach((id) => {
       if (!active.some((p) => p.id === id)) chosen.delete(id);
     });
+
+    // Detect active Electoral Blocs represented among seat-winning parties
+    const allDispBlocs = ES.blocs ? ES.blocs.getDisplayBlocs(cid) : [];
+    const partyToBloc = new Map();
+    const blocEntriesMap = new Map();
+    if (ES.blocs && allDispBlocs.length > 0) {
+      active.forEach((p) => {
+        const b = ES.blocs.getDisplayBlocForParty(p, cid);
+        if (b) {
+          partyToBloc.set(p.id, b);
+          if (!blocEntriesMap.has(b.id)) {
+            blocEntriesMap.set(b.id, { bloc: b, parties: [], seats: 0 });
+          }
+          const entry = blocEntriesMap.get(b.id);
+          entry.parties.push(p);
+          entry.seats += p.seats || 0;
+        }
+      });
+    }
+    const coalBlocs = Array.from(blocEntriesMap.values())
+      .filter((be) => be.parties.length >= 2 || (be.parties.length === 1 && be.bloc.members.length >= 2))
+      .map((be) => {
+        be.parties.sort((a, b) => b.seats - a.seats);
+        return be;
+      })
+      .sort((a, b) => b.seats - a.seats);
 
     const head = el('div', { class: 'coal-head' });
     head.appendChild(el('div', { class: 'coal-title', html: '🤝 Coalition Maker &amp; Government Formation' }));
 
     const presets = el('div', { class: 'coal-presets' });
+    const cardEls = {};
+    const blocSyncFns = [];
+
     function applySet(ids, playSound = true) {
       chosen.clear();
       ids.forEach((id) => chosen.add(id));
       syncCards();
       upd(playSound);
+    }
+
+    function toggleBlocParties(blocParties) {
+      const ids = blocParties.map((p) => p.id);
+      const allIn = ids.every((id) => chosen.has(id));
+      if (allIn) ids.forEach((id) => chosen.delete(id));
+      else ids.forEach((id) => chosen.add(id));
+      syncCards();
+      upd(true);
     }
 
     if (sorted.length > 0) {
@@ -1379,24 +1711,22 @@
       presets.appendChild(
         el('button', {
           class: 'btn btn-xs',
-          text: 'Anti-1st Bloc',
+          text: 'Anti-1st Party',
           onclick: () => applySet(sorted.slice(1).map((p) => p.id)),
         })
       );
     }
-    if (ES.blocs) {
-      const actIds = new Set(active.map((p) => p.id));
-      ES.blocs.getActive(ES.activeCountryId, actIds).forEach((b) => {
-        presets.appendChild(
-          el('button', {
-            class: 'btn btn-xs',
-            text: '🔗 ' + b.name,
-            title: 'Form governing coalition from this Electoral Bloc',
-            onclick: () => applySet(b.present),
-          })
-        );
-      });
-    }
+    coalBlocs.forEach((be) => {
+      presets.appendChild(
+        el('button', {
+          class: 'btn btn-xs coal-preset-bloc-btn',
+          style: { '--bloc-c': be.bloc.color },
+          text: `🔗 ${be.bloc.name} (${be.seats})`,
+          title: 'Form governing coalition from this Electoral Bloc',
+          onclick: () => applySet(be.parties.map((p) => p.id)),
+        })
+      );
+    });
     presets.appendChild(
       el('button', {
         class: 'btn btn-xs',
@@ -1407,17 +1737,18 @@
     head.appendChild(presets);
     wrap.appendChild(head);
 
-    const list = el('div', { class: 'coalition-list' });
-    const cardEls = {};
-
-    active.forEach((p) => {
+    function buildPartyCard(p, memberBloc) {
       const ideo = ES.getIdeology(p);
       const badge = ideo ? ES.ideologyBadge(ideo) : null;
       const card = el(
         'button',
-        { class: 'coal-card' + (chosen.has(p.id) ? ' on' : ''), style: { '--c': p.color } },
+        {
+          type: 'button',
+          class: 'coal-card' + (chosen.has(p.id) ? ' on' : '') + (memberBloc ? ' in-bloc' : ''),
+          style: memberBloc ? { '--c': p.color, '--bloc-c': memberBloc.color } : { '--c': p.color },
+        },
         [
-          ES.partyLogo(p, { size: 'sm' }),
+          ES.partyLogo(p, { size: 'sm', countryId: cid }),
           el('div', { class: 'coal-card-info' }, [
             el('span', { class: 'coal-card-name', text: p.short || p.name }),
             badge,
@@ -1429,18 +1760,192 @@
       card.addEventListener('click', () => {
         if (chosen.has(p.id)) chosen.delete(p.id);
         else chosen.add(p.id);
-        card.classList.toggle('on', chosen.has(p.id));
+        syncCards();
         upd(true);
       });
       cardEls[p.id] = card;
-      list.appendChild(card);
-    });
-    wrap.appendChild(list);
+      return card;
+    }
+
+    // Highlighted Electoral Blocs Overview & Grouped Party Containers when blocs are active
+    if (coalBlocs.length > 0) {
+      const blocSection = el('div', { class: 'coal-blocs-section' });
+      blocSection.appendChild(
+        el('div', { class: 'coal-blocs-banner-head' }, [
+          el('span', { class: 'coal-blocs-kicker', text: '🔗 Highlighted Electoral Blocs' }),
+          el('span', {
+            class: 'muted small',
+            text: 'Click any bloc card to add/remove the whole alliance, or toggle individual member parties below',
+          }),
+        ])
+      );
+
+      const blocCardsGrid = el('div', { class: 'coal-blocs-grid' });
+      const groupsWrap = el('div', { class: 'coal-bloc-groups' });
+
+      coalBlocs.forEach((be) => {
+        const { bloc, parties: bParties, seats: bSeats } = be;
+        const bShare = total > 0 ? (bSeats / total) * 100 : 0;
+        const isBlocMaj = bSeats >= majority;
+
+        // 1. Top Interactive Bloc Overview Card
+        const statusPill = el('span', { class: 'coal-bloc-state-pill' });
+        const overviewCard = el(
+          'div',
+          {
+            class: 'coal-bloc-card',
+            style: { '--bloc-c': bloc.color },
+            role: 'button',
+            tabindex: '0',
+            title: `Click to toggle all ${bParties.length} parties in ${bloc.name}`,
+          },
+          [
+            el('div', { class: 'coal-bloc-card-top' }, [
+              el('div', { class: 'coal-bloc-card-title' }, [
+                el('span', { class: 'bloc-color-dot', style: { background: bloc.color } }),
+                el('strong', { text: bloc.name }),
+              ]),
+              el('span', {
+                class: 'coal-bloc-seat-badge',
+                style: { background: bloc.color, color: util.textOn(bloc.color) },
+                text: `${bSeats} seats (${util.fmt(bShare, 1)}%)${isBlocMaj ? ' ★' : ''}`,
+              }),
+            ]),
+            el(
+              'div',
+              { class: 'coal-bloc-card-members' },
+              bParties.map((mp) =>
+                el('span', { class: 'coal-bloc-mini-party', style: { '--p-c': mp.color } }, [
+                  ES.partyLogo(mp, { size: 'sm', countryId: cid }),
+                  el('span', { text: `${mp.short || mp.name} ${mp.seats}` }),
+                ])
+              )
+            ),
+            el('div', { class: 'coal-bloc-card-foot' }, [
+              statusPill,
+              el('button', {
+                type: 'button',
+                class: 'btn btn-xs coal-bloc-solo-btn',
+                text: 'Solo Bloc',
+                title: `Set governing coalition to ${bloc.name} only`,
+                onclick: (e) => {
+                  e.stopPropagation();
+                  applySet(bParties.map((p) => p.id));
+                },
+              }),
+            ]),
+          ]
+        );
+        overviewCard.addEventListener('click', () => toggleBlocParties(bParties));
+        overviewCard.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            toggleBlocParties(bParties);
+          }
+        });
+        blocCardsGrid.appendChild(overviewCard);
+
+        // 2. Highlighted Bloc Group Container framing the differentiated member party cards
+        const groupStatusEl = el('span', { class: 'coal-group-state' });
+        const groupToggleBtn = el('button', {
+          type: 'button',
+          class: 'btn btn-xs',
+          onclick: () => toggleBlocParties(bParties),
+        });
+        const groupList = el('div', { class: 'coalition-list' });
+        bParties.forEach((mp) => groupList.appendChild(buildPartyCard(mp, bloc)));
+
+        const groupBox = el(
+          'div',
+          { class: 'coal-bloc-group', style: { '--bloc-c': bloc.color } },
+          [
+            el('div', { class: 'coal-bloc-group-head' }, [
+              el('div', { class: 'coal-bloc-group-title' }, [
+                el('span', { class: 'bloc-color-bar', style: { background: bloc.color } }),
+                el('strong', { text: `🔗 ${bloc.name}` }),
+                el('span', { class: 'muted small', text: `${bSeats} combined seats` }),
+                groupStatusEl,
+              ]),
+              groupToggleBtn,
+            ]),
+            groupList,
+          ]
+        );
+        groupsWrap.appendChild(groupBox);
+
+        blocSyncFns.push(() => {
+          const inCount = bParties.filter((mp) => chosen.has(mp.id)).length;
+          const inSeats = bParties.filter((mp) => chosen.has(mp.id)).reduce((a, mp) => a + mp.seats, 0);
+          const isFull = inCount === bParties.length;
+          const isPartial = inCount > 0 && inCount < bParties.length;
+
+          overviewCard.classList.toggle('is-full', isFull);
+          overviewCard.classList.toggle('is-partial', isPartial);
+          groupBox.classList.toggle('is-full', isFull);
+          groupBox.classList.toggle('is-partial', isPartial);
+
+          if (isFull) {
+            statusPill.textContent = '✔ Full Bloc in Coalition';
+            statusPill.className = 'coal-bloc-state-pill is-full';
+            groupStatusEl.textContent = '✔ Full Bloc Active';
+            groupStatusEl.className = 'coal-group-state is-full';
+            groupToggleBtn.textContent = 'Remove Bloc';
+          } else if (isPartial) {
+            statusPill.textContent = `⚡ Split Bloc (${inCount}/${bParties.length} · ${inSeats}s)`;
+            statusPill.className = 'coal-bloc-state-pill is-partial';
+            groupStatusEl.textContent = `⚡ Split (${inCount}/${bParties.length} in gov)`;
+            groupStatusEl.className = 'coal-group-state is-partial';
+            groupToggleBtn.textContent = 'Add Remaining';
+          } else {
+            statusPill.textContent = '+ Click to Add Bloc';
+            statusPill.className = 'coal-bloc-state-pill is-out';
+            groupStatusEl.textContent = 'In Opposition';
+            groupStatusEl.className = 'coal-group-state is-out';
+            groupToggleBtn.textContent = '+ Add Bloc';
+          }
+        });
+      });
+
+      blocSection.appendChild(blocCardsGrid);
+      wrap.appendChild(blocSection);
+
+      // Unaligned parties container (if any seat-winning parties are outside active blocs)
+      const groupedIds = new Set();
+      coalBlocs.forEach((be) => be.parties.forEach((p) => groupedIds.add(p.id)));
+      const unalignedParties = active.filter((p) => !groupedIds.has(p.id));
+      if (unalignedParties.length > 0) {
+        const uSeats = unalignedParties.reduce((a, p) => a + p.seats, 0);
+        const uList = el('div', { class: 'coalition-list' });
+        unalignedParties.forEach((up) => uList.appendChild(buildPartyCard(up, null)));
+        groupsWrap.appendChild(
+          el('div', { class: 'coal-bloc-group is-unaligned' }, [
+            el('div', { class: 'coal-bloc-group-head' }, [
+              el('div', { class: 'coal-bloc-group-title' }, [
+                el('span', { class: 'bloc-color-bar is-unaligned' }),
+                el('strong', { text: 'Unaligned / Independent Parties' }),
+                el('span', {
+                  class: 'muted small',
+                  text: `${unalignedParties.length} ${unalignedParties.length === 1 ? 'party' : 'parties'} · ${uSeats} seats`,
+                }),
+              ]),
+            ]),
+            uList,
+          ])
+        );
+      }
+
+      wrap.appendChild(groupsWrap);
+    } else {
+      const list = el('div', { class: 'coalition-list' });
+      active.forEach((p) => list.appendChild(buildPartyCard(p, null)));
+      wrap.appendChild(list);
+    }
 
     function syncCards() {
       for (const id in cardEls) {
         cardEls[id].classList.toggle('on', chosen.has(id));
       }
+      blocSyncFns.forEach((fn) => fn());
     }
 
     // Meter bar + Status bar + Ideological Cohesion bar
@@ -1452,6 +1957,7 @@
     wrap.appendChild(ideoBar);
 
     function upd(withSound) {
+      syncCards();
       const selParties = active.filter((p) => chosen.has(p.id));
       const s = selParties.reduce((a, p) => a + p.seats, 0);
       const superMaj = Math.ceil((total * 2) / 3);
@@ -1486,11 +1992,14 @@
         );
       }
 
-      // Lead party / PM
+      // Lead party / PM + active blocs in coalition summary
       const leadParty = selParties.slice().sort((a, b) => b.seats - a.seats)[0];
+      const fullBlocsInGov = coalBlocs
+        .filter((be) => be.parties.every((mp) => chosen.has(mp.id)))
+        .map((be) => `<span style="color:${be.bloc.color};font-weight:700">🔗 ${be.bloc.name}</span>`);
       const leadText = leadParty
-        ? `Lead Partner: <b style="color:${leadParty.color}">${leadParty.short || leadParty.name}</b>${leadParty.leader ? ` (${leadParty.leader})` : ''}`
-        : 'Click party cards above to assemble a governing coalition';
+        ? `Lead Partner: <b style="color:${leadParty.color}">${leadParty.short || leadParty.name}</b>${leadParty.leader ? ` (${leadParty.leader})` : ''}${fullBlocsInGov.length ? ` · Blocs: ${fullBlocsInGov.join(' + ')}` : ''}`
+        : 'Click bloc or party cards above to assemble a governing coalition';
 
       status.innerHTML = `
         <div>
