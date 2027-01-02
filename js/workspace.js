@@ -2448,6 +2448,8 @@
   let wsState = {
     activeTab: 'seats',
     countryId: null,
+    isPresidential: false,
+    presMeta: null,
     wrap: null,
     moduleRoot: null,
     simBanner: null,
@@ -2468,6 +2470,20 @@
     hasStandaloneResultsCard: false,
   };
 
+  function getTabMeta(tab) {
+    if (tab.id === 'seats' && wsState.isPresidential) {
+      return {
+        ...tab,
+        icon: '🗺️',
+        label: (wsState.presMeta && wsState.presMeta.mapLabel) || 'Presidential map',
+        desc:
+          (wsState.presMeta && wsState.presMeta.mapDesc) ||
+          'Interactive electoral map, candidate scoreboard & victory threshold',
+      };
+    }
+    return tab;
+  }
+
   function classifyCardByTitle(card, rawTitle) {
     const t = String(rawTitle || '').toLowerCase();
     if (!t) return;
@@ -2485,7 +2501,7 @@
     ) {
       card.dataset.esRole = 'context';
     } else if (t.includes('electoral college (538') || t.includes('presidential outcome & second round')) {
-      card.dataset.esRole = 'seats';
+      card.dataset.esRole = wsState.isPresidential ? 'pres-hero' : 'seats';
     } else if (t.includes('first round (premier tour)')) {
       card.dataset.esRole = 'results';
     } else if (t.includes('coalition') && !t.includes('rosatellum')) {
@@ -2528,7 +2544,7 @@
     });
     root.querySelectorAll('.col > div').forEach((div) => {
       if (!div.classList.contains('card') && !div.classList.contains('grid2') && div.querySelector('.cands')) {
-        div.dataset.esRole = 'seats';
+        div.dataset.esRole = wsState.isPresidential ? 'pres-hero' : 'seats';
       }
     });
 
@@ -2539,19 +2555,49 @@
         card.dataset.esRole = 'sim-left';
         return;
       }
+      if (card.dataset.esFixedRole) {
+        card.dataset.esRole = card.dataset.esFixedRole;
+        if (card.dataset.esRole === 'results') standaloneResults = true;
+        return;
+      }
       const hasHemi = !!card.querySelector('svg.hemicycle');
       const hasSliders = !!card.querySelector('.sliders');
-      const hasMap = !!card.querySelector('.map-wrap, .tilegrid, .fr-matrix, .uk-cand-card');
+      const hasGeoMap = !!card.querySelector('.map-wrap');
+      const hasOtherSimRight = !!card.querySelector('.tilegrid, .fr-matrix, .uk-cand-card');
       const hasTable = !!card.querySelector('table.results');
+      const hasScoreboard = !!card.querySelector('.cands, .seatbar');
+
+      if (wsState.isPresidential) {
+        if (hasGeoMap && !hasSliders) {
+          card.dataset.esRole = 'pres-map';
+        } else if (hasOtherSimRight) {
+          card.dataset.esRole = 'sim-right';
+        } else if (hasTable && !hasGeoMap && !hasSliders && !hasScoreboard) {
+          card.dataset.esRole = 'results';
+          standaloneResults = true;
+        } else if (hasScoreboard && !hasSliders && !hasGeoMap) {
+          card.dataset.esRole = 'pres-hero';
+          card.querySelectorAll('.results-model').forEach((rm) => rm.classList.add('es-portal-hidden'));
+        } else if (hasSliders) {
+          card.dataset.esRole = 'sim-left';
+        } else if (!card.dataset.esRole) {
+          const h3 = card.querySelector('.card-head h3');
+          classifyCardByTitle(card, h3 ? h3.textContent : '');
+          if (card.dataset.esRole === 'results') standaloneResults = true;
+        } else if (card.dataset.esRole === 'results') {
+          standaloneResults = true;
+        }
+        return;
+      }
 
       if (hasHemi) {
         card.dataset.esRole = 'seats';
         // Hide any nested results-model inside a seats card (mirrored to Results tab instead!)
         card.querySelectorAll('.results-model').forEach((rm) => rm.classList.add('es-portal-hidden'));
-      } else if (hasTable && !hasMap && !hasSliders) {
+      } else if (hasTable && !hasGeoMap && !hasOtherSimRight && !hasSliders) {
         card.dataset.esRole = 'results';
         standaloneResults = true;
-      } else if (hasMap) {
+      } else if (hasGeoMap || hasOtherSimRight) {
         card.dataset.esRole = 'sim-right';
       } else if (hasSliders) {
         card.dataset.esRole = 'sim-left';
@@ -2569,7 +2615,7 @@
       wsState.extraResultsHost.hidden = standaloneResults || !wsState.extraResultsHost.childElementCount;
     }
 
-    // Highlight bloc alignment on any top .cands > .cand leading-party summary cards in Parliamentary seats
+    // Highlight bloc alignment on any top .cands > .cand leading-party summary cards
     const cid = ES.activeCountryId || 'hungary';
     root.querySelectorAll('.cands .cand').forEach((candEl) => {
       candEl.querySelectorAll('.cand-bloc-pill').forEach((n) => n.remove());
@@ -2626,15 +2672,25 @@
 
   function updateSimPreviewBanner() {
     if (!wsState.simBanner || !wsState.lastHemicycleData) return;
-    const { parties, total, majority } = wsState.lastHemicycleData;
+    const { parties, total, majority, unit } = wsState.lastHemicycleData;
+    const isPres = !!wsState.isPresidential;
+    const effUnit = unit || (isPres ? '%' : 'seats');
     const cid = ES.activeCountryId || 'hungary';
-    const rawActive = (parties || []).filter((p) => (p.seats || 0) > 0);
-    const rankedActive = rawActive.slice().sort((a, b) => b.seats - a.seats);
+    const rawActive = (parties || []).filter((p) => (p.seats || 0) > 0 || (isPres && (p.votes || 0) > 0));
+    const rankedActive = rawActive
+      .slice()
+      .sort((a, b) => (b.seats || 0) - (a.seats || 0) || (b.votes || 0) - (a.votes || 0));
     const barParties = blocs.orderPartiesByBloc(rawActive, cid);
     wsState.simBanner.innerHTML = '';
     if (!rankedActive.length || total <= 0) return;
 
     const dispBlocs = blocs.getDisplayBlocs(cid, barParties);
+    const fmtChipMetric = (p) => {
+      if (!isPres) return String(p.seats);
+      if (effUnit === '%') return `${fmt(p.votes !== undefined ? p.votes : p.seats, 1)}%`;
+      if (effUnit === 'EV') return `${p.seats} EV`;
+      return String(p.seats);
+    };
 
     const topChips = el(
       'div',
@@ -2655,7 +2711,7 @@
             el('span', {
               class: 'sim-preview-seats',
               style: { background: p.color, color: textOn(p.color) },
-              text: String(p.seats),
+              text: fmtChipMetric(p),
             }),
           ]
         );
@@ -2683,9 +2739,9 @@
               {
                 class: 'seatbar-bloc-span',
                 style: { width: `${wPct.toFixed(2)}%`, '--bloc-c': mb.color },
-                title: `${mb.name}: ${bSeats} seats (${fmt(wPct, 1)}%)`,
+                title: `${mb.name}: ${bSeats} (${fmt(wPct, 1)}%)`,
               },
-              wPct >= 10 ? [el('span', { text: `🔗 ${mb.name.split(' (')[0]} · ${bSeats}` })] : []
+              wPct >= 10 ? [el('span', { text: `🔗 ${mb.name.split(' (')[0]} · ${effUnit === '%' ? fmt(wPct, 1) + '%' : bSeats}` })] : []
             )
           );
         } else {
@@ -2699,22 +2755,32 @@
 
     const bar = el('div', { class: 'sim-preview-bar' });
     barParties.forEach((p) => {
+      const val = p.seats || 0;
       bar.appendChild(
         el('div', {
           class: 'sim-preview-seg',
-          style: { width: `${((p.seats / total) * 100).toFixed(2)}%`, background: p.color },
-          title: `${p.name}: ${p.seats} / ${total}`,
+          style: { width: `${((val / total) * 100).toFixed(2)}%`, background: p.color },
+          title: `${p.name}: ${fmtChipMetric(p)}`,
         })
       );
     });
     bar.appendChild(el('div', { class: 'majline', style: { left: `${((majority / total) * 100).toFixed(2)}%` } }));
     barStack.appendChild(bar);
 
+    const mapBtnLabel = isPres
+      ? `View ${(wsState.presMeta && wsState.presMeta.mapLabel) || 'Presidential map'} →`
+      : 'View Parliamentary Seats →';
+    const subMetricTxt = isPres
+      ? effUnit === '%'
+        ? 'Victory threshold: >50.0%'
+        : `To win: ${majority} of ${total} ${effUnit}`
+      : `Majority: ${majority} of ${total}`;
+
     wsState.simBanner.appendChild(
       el('div', { class: 'sim-preview-head' }, [
         el('div', { class: 'sim-preview-title' }, [
-          el('span', { text: '🏛️ Live Seat Projection' }),
-          el('span', { class: 'muted small', text: `Majority: ${majority} of ${total}` }),
+          el('span', { text: isPres ? '🗺️ Live Presidential Projection' : '🏛️ Live Seat Projection' }),
+          el('span', { class: 'muted small', text: subMetricTxt }),
           dispBlocs.length > 0
             ? el('span', {
                 class: 'badge',
@@ -2726,21 +2792,28 @@
           el('button', {
             type: 'button',
             class: 'btn btn-xs',
-            text: 'View Parliamentary Seats →',
+            text: mapBtnLabel,
             onclick: () => workspace.setTab('seats'),
           }),
           el('button', {
             type: 'button',
             class: 'btn btn-xs',
-            text: 'Extended Bloc Results →',
+            text: dispBlocs.length > 0 ? 'Extended Bloc Results →' : 'Detailed Results →',
             onclick: () => workspace.setTab('results'),
           }),
-          el('button', {
-            type: 'button',
-            class: 'btn btn-xs',
-            text: 'Build Coalition →',
-            onclick: () => workspace.setTab('coalition'),
-          }),
+          !isPres
+            ? el('button', {
+                type: 'button',
+                class: 'btn btn-xs',
+                text: 'Build Coalition →',
+                onclick: () => workspace.setTab('coalition'),
+              })
+            : el('button', {
+                type: 'button',
+                class: 'btn btn-xs',
+                text: 'Build Cabinet →',
+                onclick: () => workspace.setTab('cabinet'),
+              }),
         ]),
       ])
     );
@@ -2750,6 +2823,10 @@
 
   function updateCoalitionHemicycle(chosenSet) {
     if (!wsState.coalitionHemiBox || !wsState.lastHemicycleData) return;
+    if (wsState.isPresidential) {
+      if (wsState.coalitionHemiCard) wsState.coalitionHemiCard.card.hidden = true;
+      return;
+    }
     const { parties, total, majority } = wsState.lastHemicycleData;
     const active = (parties || []).filter((p) => (p.seats || 0) > 0);
     if (!active.length) {
@@ -2854,20 +2931,32 @@
     getBadgeForTab(tabId) {
       const cid = ES.activeCountryId || 'hungary';
       const nBlocs = blocs.getDisplayBlocs(cid).length;
-      if (tabId === 'seats' && wsState.lastHemicycleData) {
-        return nBlocs > 0
-          ? `${wsState.lastHemicycleData.total} seats · ${nBlocs} bloc${nBlocs > 1 ? 's' : ''}`
-          : `${wsState.lastHemicycleData.total} seats`;
+      if (tabId === 'seats') {
+        if (wsState.isPresidential) {
+          if (wsState.presMeta && wsState.presMeta.badge) return wsState.presMeta.badge;
+          if (wsState.lastHemicycleData && wsState.lastHemicycleData.unit === 'EV') {
+            return `${wsState.lastHemicycleData.total} EV`;
+          }
+          return 'Map';
+        }
+        if (wsState.lastHemicycleData) {
+          return nBlocs > 0
+            ? `${wsState.lastHemicycleData.total} seats · ${nBlocs} bloc${nBlocs > 1 ? 's' : ''}`
+            : `${wsState.lastHemicycleData.total} seats`;
+        }
       }
       if (tabId === 'sim') {
         return nBlocs > 0 ? `${nBlocs} bloc${nBlocs > 1 ? 's' : ''}` : 'Interactive';
       }
       if (tabId === 'results' && wsState.lastResultsRows) {
         return nBlocs > 0
-          ? `${nBlocs} bloc${nBlocs > 1 ? 's' : ''} · ${wsState.lastResultsRows.length} parties`
+          ? `${nBlocs} bloc${nBlocs > 1 ? 's' : ''} · ${wsState.lastResultsRows.length} entries`
           : `${wsState.lastResultsRows.length} entries`;
       }
       if (tabId === 'coalition' && activeCoalitionCtx && activeCoalitionCtx.countryId === cid) {
+        if (wsState.isPresidential) {
+          return `${activeCoalitionCtx.coalitionParties.length} in admin`;
+        }
         const s = activeCoalitionCtx.coalitionParties.reduce((a, p) => a + (p.seats || 0), 0);
         return activeCoalitionCtx.total ? `${s} / ${activeCoalitionCtx.total}` : `${activeCoalitionCtx.coalitionParties.length} parties`;
       }
@@ -2879,7 +2968,8 @@
     },
 
     syncDropdownButton() {
-      const cur = VIEW_TABS.find((t) => t.id === wsState.activeTab) || VIEW_TABS[0];
+      const rawCur = VIEW_TABS.find((t) => t.id === wsState.activeTab) || VIEW_TABS[0];
+      const cur = getTabMeta(rawCur);
       if (wsState.ddBtnIcon) wsState.ddBtnIcon.textContent = cur.icon;
       if (wsState.ddBtnLabel) wsState.ddBtnLabel.textContent = cur.label;
       this.refreshDropdownBadge();
@@ -2895,7 +2985,8 @@
     refreshDropdownMenu() {
       if (!wsState.ddMenu) return;
       wsState.ddMenu.innerHTML = '';
-      VIEW_TABS.forEach((t) => {
+      VIEW_TABS.forEach((rawTab) => {
+        const t = getTabMeta(rawTab);
         const isAct = t.id === wsState.activeTab;
         const badgeTxt = this.getBadgeForTab(t.id);
         const opt = el(
@@ -2941,10 +3032,80 @@
       }
     },
 
+    /**
+     * Activate map-first Presidential / Executive mode (hides parliamentary seat hemicycles,
+     * switches the main view tab to "Presidential map", and displays the electoral map directly).
+     */
+    setPresidentialProjection(opts = {}) {
+      const {
+        candidates = [],
+        total = 100,
+        majority = 50,
+        unit = '%',
+        badge = '',
+        mapLabel = 'Presidential map',
+        mapDesc = 'Interactive electoral map, candidate scoreboard & victory threshold',
+      } = opts;
+
+      wsState.isPresidential = true;
+      wsState.presMeta = { unit, badge, mapLabel, mapDesc };
+      if (wsState.wrap) wsState.wrap.classList.add('is-presidential');
+      if (wsState.coalitionHemiCard) wsState.coalitionHemiCard.card.hidden = true;
+
+      const normalized = (candidates || []).map((c) => ({
+        ...c,
+        seats: c.seats !== undefined ? c.seats : Math.round((+c.votes || 0) * 10) / 10,
+      }));
+      wsState.lastHemicycleData = {
+        parties: clone(normalized),
+        total,
+        majority,
+        unit,
+        isPresidential: true,
+      };
+      updateSimPreviewBanner();
+      this.syncDropdownButton();
+
+      const cid = ES.activeCountryId || 'hungary';
+      if (blocCtx[cid] && blocCtx[cid].hostEl && !blocCtx[cid].hostEl.contains(document.activeElement)) {
+        blocs.renderCard(cid);
+      }
+
+      const active = normalized.filter((p) => (p.seats || 0) > 0 || (p.votes || 0) > 0);
+      setTimeout(() => {
+        organizeDom();
+        if (!wsState.hasStandaloneResultsCard && wsState.extraResultsHost && !wsState.lastResultsRows && active.length) {
+          wsState.extraResultsHost.innerHTML = '';
+          const c = ES.ui.card('📊 Presidential Election Breakdown');
+          const cols = [];
+          if (active.some((x) => x.votes !== undefined)) {
+            cols.push({ key: 'votes', label: 'Vote Share %', fmt: (v) => (v === undefined ? '–' : `<b>${fmt(v, 2)}%</b>`) });
+          }
+          if (unit !== '%') {
+            cols.push({
+              key: 'seats',
+              label: unit === 'EV' ? `Electoral Votes (${total})` : `${unit} (${total})`,
+              fmt: (v) => `<b>${v}</b> <span class="muted small">(${fmt(((+v || 0) / Math.max(1, total)) * 100, 1)}%)</span>`,
+            });
+          }
+          c.body.appendChild(
+            ES.renderStructuredResults(
+              active.slice().sort((a, b) => (b.seats || 0) - (a.seats || 0) || (b.votes || 0) - (a.votes || 0)),
+              { nameLabel: 'Candidate & Party', columns: cols }
+            )
+          );
+          wsState.extraResultsHost.appendChild(c.card);
+          wsState.extraResultsHost.hidden = false;
+        }
+      }, 0);
+    },
+
     mountCountry(app, countryModule) {
       const isNewCountry = wsState.countryId !== countryModule.id;
       wsState.countryId = countryModule.id;
       if (isNewCountry) wsState.activeTab = 'seats';
+      wsState.isPresidential = false;
+      wsState.presMeta = null;
       wsState.lastHemicycleData = null;
       wsState.lastResultsRows = null;
       wsState.hasModuleCoalition = false;
@@ -3021,17 +3182,21 @@
     onHemicycleRendered(container, parties, opts) {
       if (opts && opts._internalPreview) return;
       if (!wsState.moduleRoot || !wsState.moduleRoot.contains(container)) return;
+      wsState.isPresidential = false;
+      wsState.presMeta = null;
+      if (wsState.wrap) wsState.wrap.classList.remove('is-presidential');
       const active = (parties || []).filter((p) => (p.seats || 0) > 0);
       const total = opts.total || active.reduce((a, p) => a + (p.seats || 0), 0);
       const majority = opts.majority || Math.floor(total / 2) + 1;
       wsState.lastHemicycleData = { parties: clone(parties || []), total, majority };
       updateSimPreviewBanner();
+      this.syncDropdownButton();
       const cid = ES.activeCountryId || 'hungary';
       if (blocCtx[cid] && blocCtx[cid].hostEl && !blocCtx[cid].hostEl.contains(document.activeElement)) {
         blocs.renderCard(cid);
       }
 
-      // If no standalone results table exists (e.g. USA Presidential EC or France Pres), populate extraResultsHost!
+      // If no standalone results table exists, populate extraResultsHost!
       setTimeout(() => {
         if (!wsState.hasStandaloneResultsCard && wsState.extraResultsHost && !wsState.lastResultsRows && active.length) {
           wsState.extraResultsHost.innerHTML = '';
@@ -3062,11 +3227,15 @@
 
     onResultsTableCreated(rows, opts, domEl) {
       wsState.lastResultsRows = rows;
-      // Mirror into extraResultsHost when resultsTable was embedded inside a hemicycle card (e.g. USA primary/midterm/nyc)
+      // Mirror into extraResultsHost when resultsTable was embedded inside a seats/pres-hero card
       setTimeout(() => {
         if (!wsState.moduleRoot || !domEl.isConnected) return;
         const parentCard = domEl.closest('.card');
-        if (parentCard && parentCard.querySelector('svg.hemicycle') && wsState.extraResultsHost) {
+        if (
+          parentCard &&
+          (parentCard.querySelector('svg.hemicycle') || parentCard.dataset.esRole === 'pres-hero') &&
+          wsState.extraResultsHost
+        ) {
           domEl.classList.add('es-portal-hidden');
           wsState.extraResultsHost.innerHTML = '';
           const h3 = parentCard.querySelector('.card-head h3');

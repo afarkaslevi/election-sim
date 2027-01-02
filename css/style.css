@@ -1386,7 +1386,7 @@ footer {
 
 [data-es-role="coalition-shell"] { display: none !important; }
 
-/* 1) Parliamentary seats view */
+/* 1) Parliamentary seats / Presidential map view */
 .es-workspace[data-active-tab="seats"] [data-es-role="sim-left"],
 .es-workspace[data-active-tab="seats"] [data-es-role="sim-right"],
 .es-workspace[data-active-tab="seats"] [data-es-role="results"] { display: none !important; }
@@ -1395,23 +1395,34 @@ footer {
   display: flex;
   flex-direction: column;
   gap: 22px;
-  max-width: 1120px;
+  max-width: 1160px;
   margin: 0 auto;
 }
 .es-workspace[data-active-tab="seats"] .country-body .col,
 .es-workspace[data-active-tab="seats"] .country-body .col > .grid2 { display: contents; }
 .es-workspace[data-active-tab="seats"] [data-es-role="context"] { order: 1; width: 100%; }
-.es-workspace[data-active-tab="seats"] [data-es-role="seats"] { order: 2; width: 100%; }
+.es-workspace[data-active-tab="seats"] [data-es-role="seats"],
+.es-workspace[data-active-tab="seats"] [data-es-role="pres-hero"] { order: 2; width: 100%; }
+.es-workspace[data-active-tab="seats"] [data-es-role="pres-map"] { order: 3; width: 100%; }
+.es-workspace[data-active-tab="seats"] [data-es-role="pres-controls"] { order: 4; width: 100%; }
+.es-workspace[data-active-tab="seats"] [data-es-role="pres-map"] .map-wrap svg {
+  max-height: 580px;
+  margin: 0 auto;
+  display: block;
+}
 .es-workspace[data-active-tab="seats"] .hemicycle { max-height: 450px; max-width: 840px; margin: 8px auto; }
 .es-workspace[data-active-tab="seats"] .cands { gap: 16px; margin-bottom: 10px; }
-.es-workspace[data-active-tab="seats"] .cand { padding: 16px 18px; }
+.es-workspace[data-active-tab="seats"] .cand { padding: 14px 18px; }
+.cand .badge { align-self: flex-start; width: fit-content; }
+.es-workspace.is-presidential .coal-hemi-card { display: none !important; }
 
 /* 2) Election sim view */
 .es-workspace[data-active-tab="sim"] .sim-preview-banner { display: flex; }
 .es-workspace[data-active-tab="sim"] [data-es-role="seats"],
+.es-workspace[data-active-tab="sim"] [data-es-role="pres-hero"],
 .es-workspace[data-active-tab="sim"] [data-es-role="results"] { display: none !important; }
-.es-workspace[data-active-tab="sim"] .country-body .col > .grid2:not(:has([data-es-role="sim-right"])) { display: none; }
-.es-workspace[data-active-tab="sim"] .country-body .layout:not(:has([data-es-role="sim-right"])) {
+.es-workspace[data-active-tab="sim"] .country-body .col > .grid2:not(:has([data-es-role="sim-right"], [data-es-role="pres-map"])) { display: none; }
+.es-workspace[data-active-tab="sim"] .country-body .layout:not(:has([data-es-role="sim-right"], [data-es-role="pres-map"])) {
   grid-template-columns: 1fr;
   max-width: 860px;
   margin: 0 auto;
@@ -1421,6 +1432,9 @@ footer {
 .es-workspace[data-active-tab="results"] .extra-results-stage:not([hidden]) { display: block; }
 .es-workspace[data-active-tab="results"] [data-es-role="context"],
 .es-workspace[data-active-tab="results"] [data-es-role="seats"],
+.es-workspace[data-active-tab="results"] [data-es-role="pres-hero"],
+.es-workspace[data-active-tab="results"] [data-es-role="pres-map"],
+.es-workspace[data-active-tab="results"] [data-es-role="pres-controls"],
 .es-workspace[data-active-tab="results"] [data-es-role="sim-left"],
 .es-workspace[data-active-tab="results"] [data-es-role="sim-right"] { display: none !important; }
 
@@ -2635,5 +2649,105 @@ table.results-structured tr.in-bloc td.col-party {
 .coal-group-state.is-out {
   background: var(--bg2);
   color: var(--muted);
+}
+
+/* =========================================================================
+   USA Presidential Ticket Picker & 74-Politician Browser Modal
+   ========================================================================= */
+.us-tickets-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.us-tickets-grid.has-third {
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+}
+@media (max-width: 780px) {
+  .us-tickets-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.us-ticket-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 13px 15px;
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--c, var(--accent)) 5%, var(--card2));
+  border: 1.5px solid color-mix(in srgb, var(--c, var(--accent)) 42%, var(--line));
+}
+.us-ticket-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.us-ticket-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  gap: 9px;
+}
+.us-ticket-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.us-ticket-select {
+  width: 100%;
+  max-width: 100%;
+  text-overflow: ellipsis;
+}
+
+.us-roster-modal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+  gap: 12px;
+  max-height: 62vh;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.us-roster-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--card2);
+  border: 1.5px solid var(--line);
+  transition: border-color 0.14s, background 0.14s;
+}
+.us-roster-card:hover {
+  border-color: color-mix(in srgb, var(--c, var(--accent)) 55%, var(--line));
+}
+.us-roster-card.is-picked {
+  border-color: var(--c, var(--accent));
+  background: color-mix(in srgb, var(--c, var(--accent)) 9%, var(--card));
+}
+.us-roster-card-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.us-roster-name-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 13.5px;
+  color: var(--heading);
+}
+.us-state-pill {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--bg2);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+.us-wing-tag {
+  font-size: 11px;
+  font-weight: 700;
+  margin-top: 2px;
 }
 

@@ -60,13 +60,24 @@
     usa: {
       DEM: 'us_dem', D: 'us_dem', GOP: 'us_gop', R: 'us_gop',
       MAMDANI: 'us_dem', SLIWA: 'us_gop',
-      newsom: 'us_dem', harris: 'us_dem', biden: 'us_dem', barack_obama: 'us_dem',
-      michelle_obama: 'us_dem', clinton: 'us_dem', sanders: 'us_dem', buttigieg: 'us_dem',
-      aoc: 'us_dem', frank_underwood: 'us_dem', claire_underwood: 'us_dem',
-      heather_dunbar: 'us_dem', jackie_sharp: 'us_dem', catherine_durant: 'us_dem',
-      trump: 'us_gop', vance: 'us_gop', rubio: 'us_gop', desantis: 'us_gop',
-      romney: 'us_gop', cruz: 'us_gop', ryan: 'us_gop', ramaswamy: 'us_gop',
-      abbott: 'us_gop', carlson: 'us_gop', will_conway: 'us_gop',
+      // Democratic politicians
+      newsom: 'us_dem', harris: 'us_dem', shapiro: 'us_dem', whitmer: 'us_dem',
+      beshear: 'us_dem', moore: 'us_dem', pritzker: 'us_dem', walz: 'us_dem',
+      polis: 'us_dem', cooper: 'us_dem', buttigieg: 'us_dem', aoc: 'us_dem',
+      kelly: 'us_dem', warnock: 'us_dem', ossoff: 'us_dem', klobuchar: 'us_dem',
+      booker: 'us_dem', warren: 'us_dem', sanders: 'us_dem', gallego: 'us_dem',
+      slotkin: 'us_dem', fetterman: 'us_dem', jeffries: 'us_dem', khanna: 'us_dem',
+      biden: 'us_dem', barack_obama: 'us_dem', michelle_obama: 'us_dem',
+      clinton: 'us_dem', bill_clinton: 'us_dem', gore: 'us_dem', kerry: 'us_dem',
+      // Republican politicians
+      vance: 'us_gop', trump: 'us_gop', rubio: 'us_gop', desantis: 'us_gop',
+      haley: 'us_gop', youngkin: 'us_gop', kemp: 'us_gop', abbott: 'us_gop',
+      burgum: 'us_gop', noem: 'us_gop', huckabee_sanders: 'us_gop', sununu: 'us_gop',
+      ramaswamy: 'us_gop', tulsi: 'us_gop', cruz: 'us_gop', scott_tim: 'us_gop',
+      hawley: 'us_gop', cotton: 'us_gop', paul: 'us_gop', thune: 'us_gop',
+      johnson_mike: 'us_gop', stefanik: 'us_gop', murkowski: 'us_gop',
+      pence: 'us_gop', bush_gw: 'us_gop', jeb_bush: 'us_gop', romney: 'us_gop',
+      ryan: 'us_gop', christie: 'us_gop', cheney_liz: 'us_gop', carlson: 'us_gop',
     },
     canada: {
       LPC: 'ca_lpc', CPC: 'ca_cpc', BQ: 'ca_bq', NDP: 'ca_ndp', GPC: 'ca_gpc', PPC: 'ca_ppc',
@@ -603,8 +614,11 @@
       { id: 'speaker', short: 'Spk', name: 'Speaker of the House of Commons', leader: 'Lindsay Hoyle', era: '2024 Parliamentary', pos: 'Non-partisan', score: 5.0, tags: 'Parliamentary impartiality', bloc: 'Chorley', color: '#d4af37' },
     ],
     usa: [
-      { id: 'DEM', short: 'Democrats', name: 'Democratic Party', leader: 'Gavin Newsom / Kamala Harris', era: '2028 Presidential', pos: 'Centre-left', score: 3.8, tags: 'Modern American liberalism, Social liberalism, Progressivism', bloc: 'Blue States', color: '#2e6fd8' },
-      { id: 'GOP', short: 'Republicans', name: 'Republican Party (GOP)', leader: 'J.D. Vance / Marco Rubio', era: '2028 Presidential', pos: 'Right-wing', score: 7.8, tags: 'American conservatism, National conservatism, Right-wing populism', bloc: 'Red States', color: '#d8343b' },
+      { id: 'D', short: 'Democrats', name: 'Democratic Party', leader: 'Gavin Newsom / Kamala Harris / Josh Shapiro', era: '2024–2028 Federal', pos: 'Centre-left', score: 3.8, tags: 'Modern American liberalism, Social liberalism, Progressivism', bloc: 'Democratic', color: '#2e6fd8' },
+      { id: 'R', short: 'Republicans', name: 'Republican Party (GOP)', leader: 'J.D. Vance / Donald Trump / Marco Rubio', era: '2024–2028 Federal', pos: 'Right-wing', score: 7.8, tags: 'American conservatism, National conservatism, Right-wing populism', bloc: 'Republican', color: '#d8343b' },
+      { id: 'I', short: 'Independent', name: 'Independent / Third-Party Ticket', leader: 'Various Independents', era: '2024–2028 Federal', pos: 'Centre / Reform', score: 5.2, tags: 'Independent politics, Electoral reform, Anti-establishment', bloc: 'Independent', color: '#f59e0b' },
+      { id: 'GRN', short: 'Green', name: 'Green Party of the United States', leader: 'Jill Stein', era: '2024–2028 Federal', pos: 'Left-wing', score: 2.1, tags: 'Eco-socialism, Green New Deal, Non-interventionism', bloc: 'Third Party', color: '#16a34a' },
+      { id: 'LIB', short: 'Libertarian', name: 'Libertarian Party', leader: 'Chase Oliver / Gary Johnson', era: '2024–2028 Federal', pos: 'Right-Libertarian', score: 6.8, tags: 'Classical liberalism, Free-market capitalism, Civil liberties', bloc: 'Third Party', color: '#eab308' },
     ],
     israel: [
       { id: 'HADASH', short: "Hadash–Ta'al", name: "Hadash–Ta'al (Joint List)", leader: 'Ayman Odeh & Ahmad Tibi', era: '2026 Knesset', pos: 'Left-wing', score: 1.8, tags: 'Arab-Jewish socialism, Two-state solution, Secularism', bloc: 'Arab bloc', color: '#dc2626' },
@@ -1526,22 +1540,30 @@
       wrap.appendChild(track);
     }
 
+    const isPctBar = opts.unit === '%';
     const bar = el('div', { class: 'seatbar' });
     active.forEach((p) => {
       const ideo = ES.getIdeology(p);
       const mb = ES.blocs ? ES.blocs.getDisplayBlocForParty(p, cid) : null;
+      const segTxt =
+        p.seats / total > 0.065
+          ? isPctBar
+            ? `${util.fmt(p.seats, 1)}%`
+            : String(p.seats)
+          : '';
       const seg = el(
         'div',
         {
           class: 'seg',
           style: { width: (p.seats / total) * 100 + '%', background: p.color, color: util.textOn(p.color) },
         },
-        p.seats / total > 0.055 ? String(p.seats) : ''
+        segTxt
       );
       seg.addEventListener('mouseenter', (e) => {
         const blocLine = mb ? `<br><span style="color:#93c5fd">🔗 Bloc: <b>${mb.name}</b></span>` : '';
         const ideoLine = ideo ? `<br><span style="color:var(--gold)">${ideo.pos} (${Number(ideo.score).toFixed(1)}/10)</span>` : '';
-        tip.show(e, `<b>${p.name}</b><br>${p.seats}${opts.unit ? ' ' + opts.unit : ''}${blocLine}${ideoLine}`);
+        const metricTxt = isPctBar ? `${util.fmt(p.seats, 2)}%` : `${p.seats}${opts.unit ? ' ' + opts.unit : ''}`;
+        tip.show(e, `<b>${p.name}</b><br>${metricTxt}${blocLine}${ideoLine}`);
       });
       seg.addEventListener('mousemove', (e) => tip.move(e));
       seg.addEventListener('mouseleave', () => tip.hide());

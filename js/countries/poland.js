@@ -177,16 +177,65 @@
           ],
         }));
       } else {
-        const sorted = activeList.map((p) => ({ ...p, votes: norm[p.id] || 0, seats: Math.round(norm[p.id] || 0) })).sort((a, b) => b.votes - a.votes);
-        ES.hemicycle(hcBox, sorted, { total: 100, majority: 51, centerLabel: sorted[0].short, subtitle: `${sorted[0].name}: ${fmt(sorted[0].votes, 2)}%` });
+        const isRunoff = state.mode === 'pres2025_r2';
+        hcCard.card.dataset.esFixedRole = 'pres-hero';
+        mapCard.card.dataset.esFixedRole = 'pres-map';
+        tblCard.card.dataset.esFixedRole = 'results';
+
+        const sorted = activeList
+          .map((p) => ({ ...p, votes: norm[p.id] || 0, seats: norm[p.id] || 0 }))
+          .sort((a, b) => b.votes - a.votes);
+        const outright = sorted[0].votes > 50.0 || isRunoff;
+
+        hcBox.innerHTML = '';
+        const cards = el('div', { class: 'cands' });
+        sorted.slice(0, 2).forEach((c, idx) => {
+          const isWin = idx === 0 && outright;
+          cards.appendChild(
+            el('div', { class: 'cand' + (isWin ? ' win' : ''), style: { '--c': c.color } }, [
+              el('div', { class: 'cand-top' }, [
+                ES.partyLogo(c, { size: 'lg', countryId: 'poland' }),
+                el('div', {}, [
+                  el('div', { class: 'cname', text: c.leader }),
+                  el('div', { class: 'cparty', text: c.name }),
+                ]),
+              ]),
+              el('div', { class: 'cval', style: { color: c.color }, text: `${fmt(c.votes, 2)}%` }),
+              isWin
+                ? el('span', { class: 'badge', text: '★ ELECTED PRESIDENT' })
+                : idx < 2 && !outright
+                ? el('span', { class: 'badge', text: '✔ QUALIFIES FOR RUNOFF' })
+                : el('span', { class: 'badge out', text: 'RUNNER-UP' }),
+            ])
+          );
+        });
+        hcBox.appendChild(cards);
+
         barBox.innerHTML = '';
-        barBox.appendChild(ui.seatBar(sorted, 100, 50, { label: '50% + 1 required for a presidential victory', unit: '%' }));
+        barBox.appendChild(ui.seatBar(sorted, 100, 50, { label: '50% + 1 required for an outright presidential victory', unit: '%' }));
         coalBox.innerHTML = '';
         tblBox.innerHTML = '';
-        tblBox.appendChild(ui.resultsTable(sorted, {
-          nameLabel: 'Presidential Candidate',
-          columns: [{ key: 'votes', label: 'Popular Vote %', fmt: (v) => `<b>${fmt(v, 2)}%</b>` }],
-        }));
+        tblBox.appendChild(
+          ui.resultsTable(
+            sorted.map((s) => ({ ...s, seats: Math.round(s.votes * 10) / 10 })),
+            {
+              nameLabel: 'Presidential Candidate',
+              columns: [{ key: 'votes', label: 'Popular Vote %', fmt: (v) => `<b>${fmt(v, 2)}%</b>` }],
+            }
+          )
+        );
+
+        if (ES.workspace && ES.workspace.setPresidentialProjection) {
+          ES.workspace.setPresidentialProjection({
+            candidates: sorted.map((s) => ({ ...s, seats: Math.round(s.votes * 10) / 10 })),
+            total: 100,
+            majority: 50,
+            unit: '%',
+            badge: isRunoff ? 'Runoff' : '1st Round',
+            mapLabel: 'Presidential map',
+            mapDesc: '16 Polish Voivodeships presidential map & candidate scoreboard',
+          });
+        }
       }
     }
 

@@ -148,16 +148,66 @@
           ],
         }));
       } else {
-        const sorted = activeList.map((p) => ({ ...p, votes: norm[p.id] || 0, seats: Math.round(norm[p.id] || 0) })).sort((a, b) => b.votes - a.votes);
-        ES.hemicycle(hcBox, sorted, { total: 100, majority: 51, centerLabel: sorted[0].short, subtitle: `${sorted[0].name}: ${fmt(sorted[0].votes, 2)}%` });
+        hcCard.card.dataset.esFixedRole = 'pres-hero';
+        mapCard.card.dataset.esFixedRole = 'pres-map';
+        tblCard.card.dataset.esFixedRole = 'results';
+
+        const sorted = activeList
+          .map((p) => ({ ...p, votes: norm[p.id] || 0, seats: norm[p.id] || 0 }))
+          .sort((a, b) => b.votes - a.votes);
+        const outright = sorted[0].votes > 50.0;
+
+        hcBox.innerHTML = '';
+        const cards = el('div', { class: 'cands' });
+        sorted.slice(0, 2).forEach((c, idx) => {
+          const isWin = idx === 0 && outright;
+          cards.appendChild(
+            el('div', { class: 'cand' + (isWin ? ' win' : ''), style: { '--c': c.color } }, [
+              el('div', { class: 'cand-top' }, [
+                ES.partyLogo(c, { size: 'lg', countryId: 'russia' }),
+                el('div', {}, [
+                  el('div', { class: 'cname', text: c.leader }),
+                  el('div', { class: 'cparty', text: c.name }),
+                ]),
+              ]),
+              el('div', { class: 'cval', style: { color: c.color }, text: `${fmt(c.votes, 2)}%` }),
+              isWin
+                ? el('span', { class: 'badge', text: isMoscow ? '★ ELECTED MAYOR (1ST ROUND)' : '★ ELECTED PRESIDENT (1ST ROUND)' })
+                : idx < 2 && !outright
+                ? el('span', { class: 'badge', text: '✔ ADVANCES TO RUNOFF' })
+                : el('span', { class: 'badge out', text: 'RUNNER-UP' }),
+            ])
+          );
+        });
+        hcBox.appendChild(cards);
+
         barBox.innerHTML = '';
-        barBox.appendChild(ui.seatBar(sorted, 100, 50, { label: '50% + 1 required to avoid a second-round runoff', unit: '%' }));
+        barBox.appendChild(ui.seatBar(sorted, 100, 50, { label: '50% + 1 required to win outright without a second-round runoff', unit: '%' }));
         coalBox.innerHTML = '';
         tblBox.innerHTML = '';
-        tblBox.appendChild(ui.resultsTable(sorted, {
-          nameLabel: 'Candidate',
-          columns: [{ key: 'votes', label: 'Vote Share %', fmt: (v) => `<b>${fmt(v, 2)}%</b>` }],
-        }));
+        tblBox.appendChild(
+          ui.resultsTable(
+            sorted.map((s) => ({ ...s, seats: Math.round(s.votes * 10) / 10 })),
+            {
+              nameLabel: 'Candidate',
+              columns: [{ key: 'votes', label: 'Vote Share %', fmt: (v) => `<b>${fmt(v, 2)}%</b>` }],
+            }
+          )
+        );
+
+        if (ES.workspace && ES.workspace.setPresidentialProjection) {
+          ES.workspace.setPresidentialProjection({
+            candidates: sorted.map((s) => ({ ...s, seats: Math.round(s.votes * 10) / 10 })),
+            total: 100,
+            majority: 50,
+            unit: '%',
+            badge: isMoscow ? '12 Okrugs' : 'Presidential',
+            mapLabel: isMoscow ? 'Mayoral map' : 'Presidential map',
+            mapDesc: isMoscow
+              ? 'Moscow 12 Administrative Okrugs map & candidate scoreboard'
+              : 'Russian federal clusters presidential map & candidate scoreboard',
+          });
+        }
       }
     }
 

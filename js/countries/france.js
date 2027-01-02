@@ -522,6 +522,7 @@
 
     // --- Left Column: Scenario Presets, RN Candidate Toggle, Active Checkboxes, R1 Sliders ---
     const scenCard = ui.card('Scenarios & Candidate Field');
+    scenCard.card.dataset.esFixedRole = 'pres-controls';
     L.left.appendChild(scenCard.card);
 
     // RN candidate quick swap
@@ -627,6 +628,7 @@
 
     // --- Right Column: Hero Runoff Cards, Regional Map, Round 1 Chart, Vote-Transfer Matrix ---
     const heroCard = ui.card('Presidential Outcome & Second Round Runoff');
+    heroCard.card.dataset.esFixedRole = 'pres-hero';
     L.right.appendChild(heroCard.card);
     const heroBody = el('div');
     heroCard.body.appendChild(heroBody);
@@ -644,6 +646,7 @@
       }
     );
     const presMapCard = ui.card('Interactive Map of French Regions (Click a Region to Flip Winner)', '', presMapHeader);
+    presMapCard.card.dataset.esFixedRole = 'pres-map';
     L.right.appendChild(presMapCard.card);
     const presMapGrid = el('div', { class: 'grid2', style: { alignItems: 'center' } });
     const presMapWrap = el('div', { class: 'map-wrap' });
@@ -653,11 +656,13 @@
     presMapCard.body.appendChild(presMapGrid);
 
     const r1ChartCard = ui.card('First Round (Premier Tour) – Qualification for Runoff');
+    r1ChartCard.card.dataset.esFixedRole = 'results';
     L.right.appendChild(r1ChartCard.card);
     const r1ChartBody = el('div');
     r1ChartCard.body.appendChild(r1ChartBody);
 
     const matrixCard = ui.card('Second Round Vote-Transfer Matrix (Report de Voix)');
+    matrixCard.card.dataset.esFixedRole = 'sim-right';
     L.right.appendChild(matrixCard.card);
     const matrixBody = el('div');
     matrixCard.body.appendChild(matrixBody);
@@ -765,8 +770,7 @@
       });
       heroBody.appendChild(candsGrid);
 
-      // Duel bar & Gauge layout
-      const duelGrid = el('div', { class: 'grid2', style: { alignItems: 'center' } });
+      // Duel bar & Runoff controls (full width, no parliamentary hemicycle!)
       const duelLeft = el('div');
 
       const duelBar = el('div', { class: 'seatbar-wrap' }, [
@@ -816,55 +820,47 @@
         ? `<b style="color:${top1.color}">${top1.name}</b> wins the Presidency outright in the <b>First Round</b> with <b>${fmt(top1.r1)}%</b> (>50% of expressed votes). No second round is needed.`
         : `<b style="color:${winner.color}">${winner.name}</b> (${winner.shortParty}) defeats <b>${winner.id === top1.id ? top2.name : top1.name}</b> in the Second Round runoff by <b>${fmt(Math.max(r2PctA, r2PctB))}%</b> to <b>${fmt(Math.min(r2PctA, r2PctB))}%</b> (margin: +${fmt(Math.abs(r2PctA - r2PctB))} pts).`;
       duelLeft.appendChild(el('div', { style: { marginTop: '10px' } }, ui.note(statusHtml, 'info')));
+      heroBody.appendChild(duelLeft);
 
-      const gaugeBox = el('div');
-      ES.hemicycle(
-        gaugeBox,
-        [
-          { id: top1.id, name: `${top1.name} (${fmt(r2PctA)}%)`, leader: top1.party, color: top1.color, seats: Math.round(r2PctA * 2) },
-          { id: top2.id, name: `${top2.name} (${fmt(r2PctB)}%)`, leader: top2.party, color: top2.color, seats: 200 - Math.round(r2PctA * 2) },
-        ],
-        {
-          total: 200,
-          majority: 101,
-          centerLabel: `${fmt(Math.max(r2PctA, r2PctB))}%`,
-          subtitle: `${winner.name.split(' ').pop()} wins R2`,
-        }
+      // 2. Round 1 Breakdown Table & Horizontal Bar Chart (shown in Results tab)
+      r1ChartBody.innerHTML = '';
+      const presRows = ranked.map((c, idx) => {
+        const qual = outrightR1 ? idx === 0 : idx < 2;
+        const r2Val = !outrightR1 && c.id === top1.id ? r2PctA : !outrightR1 && c.id === top2.id ? r2PctB : null;
+        return {
+          id: c.id,
+          short: c.name.split(' ').pop(),
+          name: c.name,
+          leader: `${c.party} (${c.shortParty})`,
+          color: c.color,
+          votes: c.r1,
+          r2: r2Val,
+          status: qual ? (outrightR1 ? '★ Elected R1' : '✔ Runoff Finalist') : 'Eliminated',
+          dim: !qual && c.r1 < 2,
+        };
+      });
+      r1ChartBody.appendChild(
+        ui.resultsTable(presRows, {
+          nameLabel: 'Presidential Candidate',
+          columns: [
+            { key: 'votes', label: 'Round 1 %', fmt: (v) => `<b>${fmt(v, 2)}%</b>` },
+            { key: 'r2', label: 'Round 2 %', fmt: (v) => (v === null || v === undefined ? '—' : `<b>${fmt(v, 2)}%</b>`) },
+            { key: 'status', label: 'Outcome' },
+          ],
+        })
       );
 
-      duelGrid.appendChild(duelLeft);
-      duelGrid.appendChild(gaugeBox);
-      heroBody.appendChild(duelGrid);
-
-      // 2. Round 1 Horizontal Bar Chart
-      r1ChartBody.innerHTML = '';
-      const barsWrap = el('div', { class: 'fr-r1-bars' });
-      const maxBar = Math.max(55, ranked[0].r1 + 5);
-      ranked.forEach((c, idx) => {
-        const qual = outrightR1 ? idx === 0 : idx < 2;
-        const barPct = Math.min(100, (c.r1 / maxBar) * 100);
-        barsWrap.appendChild(
-          el('div', { class: 'fr-r1-row' }, [
-            el('div', { class: 'slider-label' }, [
-              el('span', { class: 'swatch', style: { background: c.color } }),
-              el('div', { class: 'slider-names' }, [
-                el('span', { class: 'pname', text: c.name }),
-                el('span', { class: 'pleader', text: c.shortParty }),
-              ]),
-            ]),
-            el('div', { class: 'fr-r1-track' }, [
-              el('div', { class: 'fr-r1-fill', style: { width: barPct + '%', background: c.color } }),
-            ]),
-            el('div', { style: { textAlign: 'right', fontWeight: '700', fontVariantNumeric: 'tabular-nums' }, text: `${fmt(c.r1)}%` }),
-            el('div', { class: 'fr-qbadge', style: { textAlign: 'right' } }, [
-              qual
-                ? el('span', { class: 'badge', text: outrightR1 ? 'R1 WINNER' : 'R2 QUALIFIED' })
-                : el('span', { class: 'badge out', text: 'Eliminated' }),
-            ]),
-          ])
-        );
-      });
-      r1ChartBody.appendChild(barsWrap);
+      if (ES.workspace && ES.workspace.setPresidentialProjection) {
+        ES.workspace.setPresidentialProjection({
+          candidates: presRows.map((r) => ({ ...r, seats: Math.round(r.votes * 10) / 10 })),
+          total: 100,
+          majority: 50,
+          unit: '%',
+          badge: '2 Rounds',
+          mapLabel: 'Presidential map',
+          mapDesc: 'Interactive map of French regions, 2nd-round runoff & candidate scoreboard',
+        });
+      }
 
       // 3. Update Presidential Regional Map
       if (presRegPaths) {
